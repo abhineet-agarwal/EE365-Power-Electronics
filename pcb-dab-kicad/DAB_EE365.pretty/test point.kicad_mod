@@ -1,0 +1,206 @@
+(footprint "test point"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(property "Reference" "REF**"
+		(at 4.289298 0.22819 0)
+		(unlocked yes)
+		(layer "F.SilkS")
+		(uuid "b1e378d6-2b1c-4fb0-8531-07c93a118575")
+		(effects
+			(font
+				(size 1.524 1.524)
+				(thickness 0.254)
+			)
+		)
+	)
+	(property "Value" "test point"
+		(at -9.464802 5.70012 0)
+		(unlocked yes)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "5aed8873-fd7a-4c6d-89b7-25589147e95d")
+		(effects
+			(font
+				(size 1.524 1.524)
+				(thickness 0.254)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 90)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "dc478932-43d1-49b6-9732-98d9fb2dcf25")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 90)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "6c626947-00f9-461e-854e-a143169451ce")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(sheetname "DAB_Schematic")
+	(sheetfile "DAB_Schematic.kicad_sch")
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_line
+		(start -7.62 -1.27)
+		(end -7.62 1.27)
+		(stroke
+			(width 0.2)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "034805b8-1fd3-4241-a2d6-95c83461d207")
+	)
+	(fp_line
+		(start -7.62 -1.27)
+		(end 2.54 -1.27)
+		(stroke
+			(width 0.2)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "9ab3af60-0bb6-4bba-af74-e96b8f21bb2c")
+	)
+	(fp_line
+		(start -7.62 1.27)
+		(end 0 1.27)
+		(stroke
+			(width 0.2)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "ad01873d-807b-45e0-82df-8b8cb36d7712")
+	)
+	(fp_line
+		(start 2.54 -1.27)
+		(end 2.54 0)
+		(stroke
+			(width 0.2)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "de100ab2-90bc-4e5f-b2c4-453bdded2efe")
+	)
+	(fp_line
+		(start -7.62 -1.27)
+		(end -7.62 1.27)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "User.13")
+		(uuid "8b54107a-a2c5-4dc6-bc5e-a2ce56c091a7")
+	)
+	(fp_line
+		(start -7.62 -1.27)
+		(end 2.54 -1.27)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "User.13")
+		(uuid "de1ca704-b954-44a8-8991-003d290eceeb")
+	)
+	(fp_line
+		(start -7.62 1.27)
+		(end 2.54 1.27)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "User.13")
+		(uuid "ae07c249-6095-402b-aee2-af2f9d99e7d3")
+	)
+	(fp_line
+		(start 2.54 -1.27)
+		(end 2.54 1.27)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "User.13")
+		(uuid "ee1d8f3f-4d73-4a0f-9eca-144dc92e999f")
+	)
+	(fp_line
+		(start -7.87 -1.52)
+		(end -7.87 1.52)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "User.15")
+		(uuid "794b7a5c-b176-4941-853a-d61c9988cbe8")
+	)
+	(fp_line
+		(start -7.87 -1.52)
+		(end 2.79 -1.52)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "User.15")
+		(uuid "c6c9d4aa-533f-4846-b523-5d6980d4fc31")
+	)
+	(fp_line
+		(start -7.87 1.52)
+		(end 2.79 1.52)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "User.15")
+		(uuid "1b5e5b3d-58e8-4fa1-ade3-d031347968e1")
+	)
+	(fp_line
+		(start 2.79 -1.52)
+		(end 2.79 1.52)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "User.15")
+		(uuid "797de944-10e4-437d-9dab-1caaf0ae41ff")
+	)
+	(pad "1" thru_hole rect
+		(at 0 0 90)
+		(size 1.65 1.65)
+		(drill 1.1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "35ccaa5d-b185-4874-8487-4e0a2492a8a1")
+	)
+	(pad "2" thru_hole circle
+		(at -5.08 0 90)
+		(size 1.65 1.65)
+		(drill 1.1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(thermal_bridge_angle 90)
+		(uuid "648ccf9b-49cb-4499-8db5-a3dfd328a43f")
+	)
+	(embedded_fonts no)
+	(embedded_files)
+	(model "kicad-embed://TSW-202-07-T-S.stp"
+		(offset
+			(xyz -0 -0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz -0 -0 0)
+		)
+	)
+)

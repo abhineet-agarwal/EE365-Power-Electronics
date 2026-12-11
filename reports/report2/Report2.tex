@@ -1,0 +1,1389 @@
+\documentclass{PELsmallreport}
+
+\graphicspath{{gfx/}}
+\bibliography{Bibliography.bib}
+
+\setAuthorOne{{Charles Bishop 423149}}
+\setAuthorTwo{{Abhineet Agarwal 421916}}
+
+
+\begin{document}
+\maketitle
+
+
+
+\tableofcontents
+\vfill
+
+
+
+
+\clearpage
+\section{Transformer -- Design Specifications and Constraints}
+
+The second part of the project deals with the design and realization 
+of the magnetic components (i.e., the transformer and the inductor) of the DAB converter, according to the specifications and requirements from Report 1. 
+The schematic to be considered for this report is shown in Figure \ref{fig:schematic}. 
+\textbf{Fill out Table \ref{Tab:Specs}} with the parameters assigned to your group and calculated in the previous Report. 
+\\
+
+
+\begin{figure}[tb]
+    \centering
+    \includegraphics[scale=1]{gfx/DAB_magnetics_schematics_v2.pdf}
+    \caption{Schematics of the DAB converter for this report, highlighting the separation of the transformer and the inductor that will be designed separately in this report. Compared to Report 1, a winding of $N_\mathrm{aux}$ is also added to power the auxiliary circuits at the secondary side. More details about these aspects will come in the next reports. } 
+    \label{fig:schematic}
+\end{figure}
+
+
+One of the most important choices for the design of inductors and transformers is the selection of the material for the magnetic core. 
+For all the groups in this class, the operating frequency of the converter are above \qty{10}{\kHz}. 
+For such frequencies, materials known as ferrites are typically employed, while other materials are available for lower operating frequencies. 
+Here, only the N87 ferrite material from TDK (\href{https://www.tdk-electronics.tdk.com/download/528882/990c299b916e9f3eb7e44ad563b7f0b9/pdf-n87.pdf}{datasheet pdf}) is considered. 
+\\
+
+
+Another important guideline to follow for this project is that \textbf{the design of the transformer and the inductor are to be pursued separately}. 
+In other words, \textbf{the transformer is designed to have maximum coupling} (i.e., with the lowest leakage and highest magnetizing inductance possible), while \textbf{the inductor is designed to obtain the desired inductance $L$} as calculated in Report 1. 
+The transformer will be discussed first. 
+In addition to what has been discussed in Report 1, the transformer will have to include an additional winding to power the secondary-side auxiliary circuitry. 
+The auxiliary winding will be then connected in the next Report to a diode rectifier to generate a DC voltage $V_\mathrm{aux,out}$ 
+(reported in Table \ref{Tab:Specs} together with the power requirement $P_\mathrm{aux,out}$). 
+\\
+
+
+To successfully complete the second part of the project, it is \textbf{essential} to go through the corresponding lecture slides before starting to work on the report. 
+To provide your answers and explanations, use the framed boxes below each question. 
+For the questions where no box for explanations is provided, it is sufficient to write only the solution to the question without providing any additional reasoning steps. 
+The design processes in this part of the project are \textbf{iterative}. 
+You will (most likely) need to go back and rethink your previous decisions whenever you find out that some constraints are broken or yield operating conditions that are unfeasible or undesirable. 
+You are asked \textbf{not} to report every iteration \textbf{nor} to provide a written account of all the iterations. 
+\textbf{Report only} your final design choices taking care of checking that they comply with \textbf{all} the constraints given in the previous and following steps.
+Regarding the results of analytical calculations, please provide them with two digits after the decimal point in the unit provided in the solution box. Use the framed boxes below each question to insert your answers and explanations. 
+Keep them concise and use the symbols indicated in Figure \ref{fig:schematic} (if a symbol is not present, define it). 
+\\
+
+\begin{table}[H]
+\caption{Given parameters and design requirements for the DAB converter.}
+\centering
+\label{Tab:Specs}
+    \begin{tabular}{|l|l|l|}
+      \hline
+      \textbf{Property} & \textbf{Value} & \textbf{Unit} \\
+      \hline
+      $P_\mathrm{out,nom}$ & 50 & \si{\watt} \\ \hline
+      $V_\mathrm{in,nom}$ & 50 & \si{\volt} \\ \hline
+      $V_\mathrm{in,min}$ & 30  & \si{\volt} \\ \hline
+      $V_\mathrm{in,max}$ & 60 & \si{\volt} \\ \hline  
+      $V_\mathrm{out}$ & 9 & \si{\volt} \\ \hline
+      $\Delta V_\mathrm{out,pp,rel}$ & 2 & \% \\ \hline
+      $f_\mathrm{sw}$ & 170 & \qty{}{\kHz} \\ \hline
+      $V_\mathrm{aux,out} $ & \qty{18}{} & \qty{}{\V} \\ \hline
+      $P_\mathrm{aux,out} $ & \qty{5}{} & \qty{}{\W} \\ \hline
+    \end{tabular}
+\end{table}
+
+
+\newpage
+\subsection{Q1: Calculation of Volt-second Stress} 
+Volt-second stress (also known as peak flux-linkage) is the peak-to-peak value of the integral of the voltage applied to the transformer over a positive half cycle. 
+This value is independent of the transformer design.  
+You can consider constant input and output voltages during the positive half cycle. 
+Evaluate the volt-second stress at the primary side under the worst-case condition (i.e., the highest value). 
+\\
+
+
+\begin{framed}
+The worst-case condition for voltage stress occurs when the input voltage is at its maximum value. As the input voltage is an alternating square wave, the voltage stress given over the positive half cycle is: 
+\begin{equation*}
+    \lambda_1 = \int\limits_{0}^{T_s/2} V_{in, max} \; dt = \frac{V_{in,max}}{2f_{sw}} = \frac{60}{2 \times 170 \times 10^3} = 176.47\times 10^{-6} \; \mathrm{Wb}
+\end{equation*}
+\end{framed}
+
+\fbox{$\lambda_1$ = 176.47e-6 \qquad\qquad Wb} \hfill\fbox{\qquad / 2 pt.}
+
+
+\subsection{Q2: Estimation of Loss Coefficient} 
+
+The Kg method used in this project requires the calculation of the core loss coefficient $K_\mathrm{fe}$.
+The manufacturer of the core material (namely, TDK) provides the data reported in Table~\ref{tab:core_loss_data} that gives us a first estimate of the volumetric loss at \qty{80}{\celsius} as \\
+\begin{equation}
+    p_\mathrm{vol} = K_\mathrm{b} \cdot \left( \frac{f}{f_\mathrm{base}}\right)^{\alpha} \cdot \left( \frac{B_\mathrm{pk}}{B_\mathrm{base}}\right)^{\beta}
+    \label{eq:Kfe}
+\end{equation}
+where $f$ is the operating frequency, $B_\mathrm{pk}$ is the peak operating magnetic flux, $f_\mathrm{base}$ is the base frequency, $B_\mathrm{base}$ is the base peak magnetic flux, and $\alpha$ and $\beta$ are the Steinmetz parameters. 
+
+Calculate the $K_\mathrm{fe}$ coefficient using the row of Table~\ref{tab:core_loss_data} with the nearest base frequency to your operating frequency.   
+\\
+\textbf{Note}: This relation assumes sinusoidal excitation on a toroidal core, but it is a reasonable estimation for your project. 
+
+
+\begin{table}[!h]
+    \centering
+    \caption{Core loss data from the manufacturer of material N87. }
+    \label{tab:core_loss_data}
+    \begin{tabular}{|l|l|l|l|l|}
+    \hline
+    $f_\mathrm{base} \: (\mathrm{kHz})  $ & $\alpha \: (\,) $ & $\beta$  \: (\,) & $K_\mathrm{b} (\mathrm{kW}/\mathrm{m^3})$ & $B_\mathrm{base} \: (\mathrm{mT}) $  \\
+    \hline
+    25 kHz            & 1.44    & 2.93  & 67.48 &  200              \\
+    \hline
+    50 kHz            & 1.72    & 2.66  & 23.51 &  100              \\
+    \hline
+    100 kHz           & 1.72    & 2.68  & 61.15 &  100              \\
+    \hline
+    200 kHz           & 1.839   & 2.57  & 30 &  50               \\            
+    \hline
+    \end{tabular}
+\end{table}
+
+
+\begin{framed}
+For our given $f_{sw} = 170 \; kHz$, we take the nearest base frequency of $200 \; kHz$. Hence we select parameters $a = 1.839$, $\beta = 2.57$, $K_b = 30 \; kW/m^3$ and $B_{base} = 50 \; mT$. Using these values, we get:
+\begin{equation*}
+    K_{fe} = K_b \cdot \left(\frac{f}{f_{base}} \right)^a \cdot \frac{1}{B_{base}^\beta} = 30 \cdot 10^{-3} \cdot \left(\frac{170}{200} \right)^{1.839} \cdot \frac{1}{(50 \cdot 10^{-3})^{2.57}} = 49.08 \; W/(T^\beta cm^3)
+\end{equation*}
+\end{framed}
+
+\fbox{$K_\mathrm{fe}$ = 49.09 \qquad\qquad $\mathrm{W}/ (\mathrm{T}^{\beta} \, \mathrm{cm}^3)$} \hfill\fbox{\qquad / 1 pt.}
+
+
+\subsection{Q3: Total Current Stress} 
+Assuming a worst-case RMS current  $I_{\mathrm{w,aux,RMS}} = \qty{0.8}{\A}$ in the auxiliary winding, calculate the total RMS current stress $I_{\mathrm{tot}}$ in the transformer (see the slides). 
+\\
+
+\begin{framed}
+The total RMS current stress referred to the primary winding is the sum of all winding currents referred to the primary:
+\begin{equation*}
+    I_{tot} = \frac{N_{pri}}{N_{pri}} I_{pri,RMS} + \frac{N_{sec}}{N_{pri}} I_{sec,RMS} + \frac{N_{aux}}{N_{pri}} I_{aux,RMS} = I_{pri} + \frac{1}{n} I_{sec} + \frac{1}{n_{aux}} I_{aux}
+\end{equation*}
+From Report 1, at minimum input voltage and nominal power: $I_{pri,RMS} = 2.01 \; \mathrm{A}$ and $I_{sec,RMS} = n \cdot I_{pri,RMS} = 11.18 \; \mathrm{A}$. Therefore:
+\begin{equation*}
+    I_{tot} = 2.01 + \frac{11.18}{5.56} + \frac{0.8}{2.78} = 2.01 + 2.01 + 0.29 = 4.31 \; \mathrm{A}
+\end{equation*}
+\end{framed}
+
+\fbox{$I_{\mathrm{tot}}$ = 4.31 \qquad\qquad A} \hfill\fbox{\qquad / 1 pt.}
+
+
+\subsection{Q4: Window Utilization Factor} 
+Besides the conductors in the windings, the core window area is also occupied by non-conductive materials. 
+Make an estimation of the window utilization factor $K_\mathrm{u}$, also known as \textit{fill factor}, to have a starting point for your design. 
+Be aware that this is only a first reference for yourself, and that once the core sample is wound, you will be able to improve this estimate for the next design iteration. \\
+
+\fbox{$K_\mathrm{u}$ = 0.45\qquad} \hfill\fbox{\qquad / 1 pt.}
+
+
+\subsection{Q5: Estimation of Loss Budget} 
+Set a reasonable target efficiency for your design and calculate your allowed losses  $P_\mathrm{tot}$ considering the nominal output power. 
+Be aware that this is only a first estimate, and you will be able to improve it in the next iterations. \\
+
+\begin{framed}
+To calculate the loss budget for the transformer and passive components, we take a conservative estimate of $\eta = 0.92$. The total output power is $P_{out,tot} = P_{out} + P_{aux,out} = 55 \; W$ Hence,
+\begin{equation*}
+    \eta = \frac{P_{out,tot}}{P_{out,tot} + P_{tot}} \Longrightarrow P_{tot} = P_{out,tot} \left(\frac{1}{\eta} - 1\right) = 55 \left(\frac{1}{0.92} -1 \right) = 4.78 \; W
+\end{equation*}
+\end{framed}
+
+\fbox{$P_\mathrm{tot}$ = 4.78 \qquad W} \hfill\fbox{\qquad / 2 pt.}
+
+
+\newpage
+\section{Transformer -- Core Selection with Kg Method}
+
+As suggested in the slides, one of the most commonly used methods to design a transformer is the $K_\mathrm{g}$-method modified for AC applications to take into account both core and copper losses and to minimize them. 
+This method is usually referred to as the $K_\mathrm{gfe}$ method. 
+More details can be found in the slides or in the book \textit{Fundamentals of Power Electronics} by Erickson and Maksimovic, Springer. 
+\\
+
+Magnetic core manufacturers provide a vast variety of core shapes and sizes (examples are shown in Figure \ref{fig:core_shapes}). 
+In this course, a preselection of suitable cores is given in Table \ref{tab:availablematerial}. 
+The geometrical $K_\mathrm{gfe}$ factor for each of the available cores is also calculated, considering the geometrical dimensions given in the datasheets and $\beta = 2.7$ (average value for ferrites).
+You are requested to choose one of the available cores in Table \ref{tab:availablematerial} for your design.
+
+
+\begin{table}[!h]
+\centering
+\caption{Available core materials and core shapes. }
+\label{tab:availablematerial}
+\begin{tabular}{lcccc}
+	\toprule
+	\textbf{Core shape} & \textbf{N87 core} & \textbf{Coil former}     & \textbf{Yoke Clamp}     &    $K_\mathrm{gfe} \; [cm^5]$  \\
+	\toprule
+	E20/10/6  	& B66311G0000X187 & B66206B1110T001 & B66206A2010X000 &     0.0019\\
+	E25/13/7   	& B66317G0000X187 & B66208X1010T001 & B66208A2010X000 &     0.0044\\
+	E30/15/7   	& B66319G0000X187 & B66232B1114T001 & B66232A2010X000 &     0.0049 \\
+	E32/16/9   	& B66229G0000X187 & B66230A1114T001 & B66230A2010X000 &     0.0090\\
+	ETD34/17/11 & B66361G0000X187 & B66362X1014T001 & B66362A2000X000 &     0.0120\\
+	ETD39/20/13 & B66363G0000X187 & B66364B1016T001 & B66364A2000X000 &     0.0197\\
+	ETD44/22/15 & B66365G0000X187 & B66366B1018T001 & B66366A2000X000 &     0.0290\\
+	\bottomrule
+\end{tabular}
+\end{table}
+
+
+\begin{figure}[ht]
+    \centering
+      \subfloat[ETD shape,]{
+    	\begin{minipage}[c][1\width]{
+    	  0.30\textwidth}
+    	   \centering
+    	   \includegraphics[width=1\textwidth]{gfx/etd.jpg}
+    	\end{minipage}} 	
+     \qquad
+      \subfloat[EE shape.]{
+    	\begin{minipage}[c][1\width]{
+    	   0.30\textwidth}
+    	   \centering
+    	   \includegraphics[width=1\textwidth]{gfx/ee.jpg}
+    	\end{minipage}}
+    \caption{Exemplary core shapes. }
+    \label{fig:core_shapes}
+\end{figure}
+
+
+\subsection{Q6: Maximum Value of Peak Flux Density} 
+To avoid core saturation, the maximum peak flux density $B_\mathrm{pk,max}$ must be constrained to a value much lower than the saturation value of flux density for the selected core material (here, N87) at any time during operation. 
+The selection of this value is a trade-off between the use of the core (i.e., volume) and core losses. 
+The magnetization curves of the available core material N87 are in \href{https://www.tdk-electronics.tdk.com/download/528882/990c299b916e9f3eb7e44ad563b7f0b9/pdf-n87.pdf}{this datasheet}. 
+To serve as a constraint in the following steps, select the maximum value of the peak flux density $B_{pk,max}$. 
+\\
+
+\fbox{$B_\mathrm{pk,max}$ = 0.18 \qquad T} \hfill\fbox{\qquad / 1 pt.}
+
+
+\subsection{Q7: Minimum $K_\mathrm{gfe}$} 
+Copper resistivity can be considered constant at $\rho = 1.724\cdot 10^{-6} \, \Omega \, \mathrm{cm}$. 
+Considering again $\beta = 2.7$, calculate the minimum required $K_\mathrm{g}$-factor $K_\mathrm{gfe,min}$ for your specific conditions. 
+
+\textbf{{Note:}} while performing the calculations, be very careful to use the correct units. \\ 
+
+\begin{framed}
+$K_{gfe}$ is a measure of the magnetic size of a core for applications where core loss is significant. Using $\lambda_1 = 1.7647 \; \mathrm{T \cdot cm^2}$ (converted from Wb: $176.47 \times 10^{-6} \; \mathrm{Wb} \times 10^4 \; \mathrm{cm^2/m^2}$), $I_{tot} = 4.31 \; \mathrm{A}$, $K_{fe} = 49.09 \; \mathrm{W/(T^{2.57} \cdot cm^3)}$, $K_u = 0.45$, $P_{tot} = 4.78 \; \mathrm{W}$, and $\beta = 2.7$:
+\begin{equation*}
+    K_{gfe} \geq \frac{\rho \lambda_1^2 I_{tot}^2 K_{fe}^{(2/\beta)}}{4 K_u P_{tot}^{((\beta+2)/\beta)}} = \frac{(1.724 \times10^{-6})(1.7647)^2(4.31)^2(49.09)^{(2/2.7)}}{4 \times 0.45 \times (4.78)^{(4.7/2.7)}} = 6.52 \times 10^{-5} \; \mathrm{cm}^5
+\end{equation*}
+\end{framed}
+
+\fbox{$K_\mathrm{gfe,min}$ = 6.52e-5 \qquad $cm^5$} \hfill\fbox{\qquad / 3 pt.}
+
+\subsection{Q8: Selection of the Core} 
+Indicate which core shape from Table \ref{tab:availablematerial} you want to use for your design, considering the calculated minimum $K_\mathrm{gfe}$. 
+As a first attempt, you can choose whatever core has a $K_\mathrm{gfe}$ bigger than the needed one.
+Bigger cores will reduce the power density of your converter, which is undesirable.  
+Be aware that your core size also influences the current density and the losses, which will be analyzed in the following questions. 
+Likely, you will need to iterate on your answer to meet all the constraints. 
+\\
+
+\begin{framed}
+Since $K_{gfe,min} = 6.52 \times 10^{-5} \; \mathrm{cm}^5$, all available cores satisfy the $K_{gfe}$ constraint. Starting from the smallest core, \textbf{E20/10/6} ($K_{gfe} = 0.0019 \; \mathrm{cm}^5$) is first considered. Computing $\Delta B$ for this core and the resulting optimal turns gives $N = (21, 4, 8)$. The actual window utilisation is then:
+\begin{equation*}
+    K_{u,actual} = \frac{21 \times 0.0078 + 4 \times 0.0251 + 8 \times 0.003318}{0.34} = \frac{0.2910}{0.34} = 0.86
+\end{equation*}
+This far exceeds any feasible fill factor — the three windings do not physically fit in the window. \textbf{E20/10/6 is rejected.}\\
+
+Moving to the next size up, \textbf{E25/13/7} ($K_{gfe} = 0.0044 \; \mathrm{cm}^5$) gives $\Delta B = 0.082 \; \mathrm{T}$ and $N = (22, 4, 8)$ (chosen to satisfy the $\Delta P \leq 5 \; \mathrm{W}$ constraint of Q12). The actual window utilisation is:
+\begin{equation*}
+    K_{u,actual} = \frac{22 \times 0.0078 + 4 \times 0.0251 + 8 \times 0.003318}{0.65} = \frac{0.2985}{0.65} = 0.46
+\end{equation*}
+This satisfies the window constraint and all subsequent checks ($\Delta B < B_{pk,max}$, $L_m > L_{m,MIN}$, $\Delta V_{aux} < 15\%$) also pass. \textbf{E25/13/7 is selected} as the smallest feasible core, using core B66317G0000X187 with coil former B66208X1010T001.
+\end{framed}
+
+\fbox{Core shape: E25/13/7 \qquad \qquad}  \hfill\fbox{\qquad / 3 pt.}
+
+
+\subsection{Q9: Verification of the Peak Flux Density} 
+Using the formula presented in the slides, check that the expected $\Delta B$ (peak ac flux density, peak-to-average) in your operating conditions is not exceeding the $B_\mathrm{pk,max}$ selected in Q6. 
+This will ensure that saturation never occurs in nominal conditions.
+Information on the geometrical dimensions of the selected cores can be found in the provided files.
+\\
+
+\begin{framed}
+Peak-to-average AC flux density is given by:
+\begin{equation*}
+    \Delta B = \left[\frac{\rho \lambda_1^2 I_{tot}^2}{2 K_u} \cdot \frac{MLT}{W_A A_c^3 l_m} \cdot \frac{1}{\beta K_{fe}} \right]^{1/(\beta + 2)}
+\end{equation*}
+From the datasheet for the E25/13/7 core: $MLT = 5.18 \; \mathrm{cm}$, $W_A = 0.65 \; \mathrm{cm^2}$, $A_c = 0.525 \; \mathrm{cm^2}$, $l_m = 5.75 \; \mathrm{cm}$. Substituting:
+\begin{equation*}
+    \Delta B = \left[\frac{(1.724 \times 10^{-6})(1.7647)^2(4.31)^2}{2 \times 0.45} \cdot \frac{5.18}{0.65 \times (0.525)^3 \times 5.75} \cdot \frac{1}{2.7 \times 49.09}\right]^{1/4.7} = 0.0824 \; \mathrm{T}
+\end{equation*}
+Since $\Delta B = 0.08 \; \mathrm{T} < B_{pk,max} = 0.18 \; \mathrm{T}$, saturation will not occur.
+\end{framed}
+
+\fbox{$\Delta B$: 0.08 \qquad\qquad T}  \hfill\fbox{\qquad / 2 pt.}
+
+
+\subsection{Q10: Required Number of Turns } 
+Calculate the required turn ratio of the main and auxiliary windings and report it below. 
+Then, using the formula presented in the slides, calculate the desired number of turns on the primary side to minimize total losses. 
+Moreover, considering the transformer ratio required for your design, calculate the number of turns needed for the secondary and auxiliary windings. 
+Make sure that each winding is composed of an integer number of turns.
+Then, calculate the \textbf{actual} resulting turn ratios and report them below, also checking that this rounding does not make the turn ratio deviate significantly (anyhow, you will be asked to check this again later with a more detailed procedure). 
+
+\textbf{Note:} while performing the calculations, be careful to use the correct units. 
+\\
+
+\begin{framed}
+The ideal turns ratios are:
+\begin{equation*}
+    n = \frac{V_{in,nom}}{V_{out}} = \frac{50}{9} = 5.56, \qquad n_{aux} = \frac{V_{in,nom}}{V_{aux,out}} = \frac{50}{18} = 2.78
+\end{equation*}
+The optimal primary turns from the $K_{gfe}$ method:
+\begin{equation*}
+    N_{pri,opt} = \frac{\lambda_1}{2\Delta B \, A_c} = \frac{1.7647 \; \mathrm{T \cdot cm^2}}{2 \times 0.0824 \; \mathrm{T} \times 0.525 \; \mathrm{cm^2}} \approx 20
+\end{equation*}
+However, with $N_{pri} = 20$ and $N_{sec} = 4$, the actual turns ratio is $n_{actual} = 5.00$, which causes $\Delta P = 9 \; \mathrm{W}$ in Q12, violating the $\Delta P \leq 5 \; \mathrm{W}$ constraint. Therefore, $N_{pri}$ is increased to 22 to bring $n_{actual}$ closer to the ideal value:
+\begin{equation*}
+    N_{pri} = 22, \quad N_{sec} = \mathrm{round}\left(\frac{22}{5.56}\right) = 4, \quad N_{aux} = \mathrm{round}\left(\frac{22}{2.78}\right) = 8
+\end{equation*}
+The actual turns ratios after rounding:
+\begin{equation*}
+    n_{actual} = \frac{22}{4} = 5.50, \qquad n_{aux,actual} = \frac{22}{8} = 2.75
+\end{equation*}
+The actual operating flux density with $N_{pri} = 22$ is $\Delta B = \lambda_1 / (2 N_{pri} A_c) = 1.7647 / (2 \times 22 \times 0.525) = 0.076 \; \mathrm{T}$, which is below both the optimal $\Delta B = 0.082 \; \mathrm{T}$ and $B_{pk,max} = 0.18 \; \mathrm{T}$.
+\end{framed}
+
+\fbox{Calculated $n = 5.56$ \qquad} \qquad \fbox{Calculated $n_\mathrm{aux} = 2.78$ \qquad}  \\
+\fbox{$N_\mathrm{pri} = 22$ \qquad} \qquad \fbox{$N_\mathrm{sec} = 4$ \qquad} \qquad \fbox{$N_\mathrm{aux} = 8$ \qquad}  \qquad  \hfill \fbox{\qquad / 3 pt.} 
+\\
+\fbox{Actual $n = 5.50$ \qquad } \qquad \fbox{Actual $n_\mathrm{aux} = 2.75$ \qquad}  \\
+
+
+\subsection{Q11: Magnetizing Inductance} 
+The magnetizing inductance of the transformer (referred to the primary side) must be sufficiently high to avoid influencing the ideal DAB operation. 
+Calculate the minimum magnetizing inductance $L_\mathrm{m,MIN}$ to be 10 times higher than your DAB inductor $L$.
+Then, compute the expected value of the magnetizing inductance $L_\mathrm{m}$. 
+To do this, you can use the inverse of the formula for computing  the number of turns. 
+If $L_\mathrm{m}$ is smaller than $L_\mathrm{m,MIN}$, you need to reconsider your choices and go back to the previous steps. 
+
+\begin{framed}
+As $L_{DAB} = 12.26 \; \mu H$, $L_{m,MIN} = 10 \cdot L_{DAB} = 0.12 \; mH$. \\ \\
+To find the magnetising inductance $L_m$, we use the formula:
+\begin{equation*}
+    L_m = \frac{\mu_0 \mu_e N_{pri}^2 A_c}{l_m} = \frac{(4\pi \times 10^{-9} \; \mathrm{H/cm}) \times 1620 \times 22^2 \times 0.525 \; \mathrm{cm^2}}{5.75 \; \mathrm{cm}} = 0.90 \; \mathrm{mH}
+\end{equation*}
+Here $L_m > L_{m,MIN}$, and as such the outlined transformer design is valid.
+\end{framed}
+
+\fbox{$L_\mathrm{m,MIN}$ = 0.12 \qquad $\mathrm{mH}$}  \qquad \qquad
+\fbox{$L_\mathrm{m}$ = 0.90 \qquad $\mathrm{mH}$}  \hfill\fbox{\qquad / 2 pt.}\\
+
+
+\subsection{Q12: Check Turn Ratio for Output Port} 
+In Report 1, you were asked to plot the output power capability of the DAB as a function of the input voltage, considering the ideal turn ratio. 
+The turn ratio that you obtained in the previous questions might deviate from the ideal one, since only integer numbers of turns can be realized. 
+Therefore, you are tasked with plotting the output power capability (as in Report 1, in the answer box) considering the turn ratio that you intend to realize (Q10); provide also the minimum power transfer $P_\mathrm{real,min}$ in the worst-case condition.
+To ensure that the converter has sufficient regulation capability, make sure that the realized turn ratio does not decrease the margin you took from Report 1 by more than 5 W. 
+
+\begin{framed}
+The power transfer relation of a DAB converter is given by.
+\begin{equation*}
+    P = \frac{n V_{pri} V_{sec}\phi ( \pi-|\phi| ) }{2\pi^2f_{sw}L}
+\end{equation*}
+Similarly to Assignment 1, we take $\phi = \frac{\pi}{2}$, but instead take $n_{actual} = 5.50$. This plot is shown below.
+\begin{center}\captionsetup{type=figure}
+    \includegraphics[width=0.6\textwidth]{A2Question12.png}
+    \captionof{figure}{The relationship between the maximum power and the input voltage.}
+    \label{fig:Pmax-vin}
+\end{center}
+At the worst case $V_{pri} = V_{in,min} = 30 \; \mathrm{V}$:
+\begin{align*}
+    P_{ideal,min} &= \frac{5.56 \times 30 \times 9 \times (\pi/2)(\pi/2)}{2\pi^2 \times 170\times10^3 \times 12.26\times10^{-6}} = 90.00 \; \mathrm{W}\\
+    P_{real,min} &= \frac{5.50 \times 30 \times 9 \times (\pi/2)(\pi/2)}{2\pi^2 \times 170\times10^3 \times 12.26\times10^{-6}} = 89.10 \; \mathrm{W}
+\end{align*}
+The decrease is $\Delta P = P_{ideal,min} - P_{real,min} = 0.90 \; \mathrm{W} < 5 \; \mathrm{W}$, satisfying the constraint.
+\end{framed}
+
+\fbox{$P_\mathrm{real,min}$ = 89.10 \qquad $\mathrm{W}$}  \hfill\fbox{\qquad / 3 pt.}\\
+
+
+\subsection{Q13: Check Turn Ratio for Auxiliary Port} 
+Considering the turn ratio that you intend to realize (Q10), calculate the voltage $V_\mathrm{aux,true}$ of the auxiliary port. 
+Now, compare this with the nominal value $V_\mathrm{aux,out}$ and make sure the difference is below \qty{15}{\percent}. 
+If not, you need to reconsider your choices and improve the turn ratio.  
+
+\textbf{Note}: you can consider the nominal output voltage and ignore any non-ideality of the components of the converter (e.g., the voltage drop on the rectifier diodes). 
+
+\begin{framed}
+\begin{equation*}
+    V_{aux,real} = \frac{V_{in,nom}}{n_{aux,actual}} = \frac{50}{22/8} = \frac{50 \times 8}{22} = 18.18 \; \mathrm{V}
+\end{equation*}
+The percentage error with $V_{aux,out} = 18 \; \mathrm{V}$:
+\begin{equation*}
+    \Delta V_{aux} = \frac{|18.18 - 18|}{18} \times 100\% = 1.01\%
+\end{equation*}
+This is well below $15\%$, hence the transformer turn ratio is valid.
+\end{framed}
+
+\fbox{$V_\mathrm{aux,real}$ = 18.18 \qquad $\mathrm{V}$}  \hfill\fbox{\qquad / 1 pt.}\\
+
+
+\newpage
+\section{Transformer -- Wire Selection}
+
+The following step in the transformer design is to select a suitable wire.
+Different aspects need to be considered in this choice. 
+Increasing the wire cross section would reduce the resistance but, at the same time, requires a higher utilization factor (for the winding area) or a larger core. 
+In addition, the high-frequency operation leads to a significant impact of the skin effect on the effective AC resistance. 
+In the following tables, you will find a list of the available wires. 
+You might consider to slightly revise the target fill factor (Q4) depending on your wire choice. 
+
+\begin{table}[H]
+\centering
+\caption{Available magnet wires.}
+\label{tab:availablewiresBare}
+\begin{tabular}{cccccccc}
+	\toprule
+	Wire number & M1 & M2 & M3 & M4 & M5 & M6 & M7 \\
+	\midrule
+	Conductor diameter ($\mathrm{mm}$) & 0.65 & 0.9 & 1.0 & 1.2 & 1.54 & 1.6 & 1.8 \\
+	\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Available Litz wires (the diameter of a single conductor is 0.2 mm).}
+\label{tab:availablewiresLitz}
+\begin{tabular}{ccccc}
+	\toprule
+	Wire number & L1 & L2 & L3 & L4 \\
+	\midrule
+    Number of strands  & 25 & 35 & 45 & 80 \\
+	Total Conductive Area ($\mathrm{mm}^2$)  & 0.78 & 1.10 & 1.41 & 2.51 \\
+    External Diameter ($\mathrm{mm}$) & 1.53 & 1.8 & 2.06 & 2.8 \\
+	\bottomrule
+\end{tabular}
+\end{table}
+
+
+\subsection{Q14: Skin Depth} 
+To develop a sense of the specific weight of the skin effect on your design, evaluate the skin depth in millimeters.
+
+\begin{framed}
+The skin depth is given by:
+\begin{equation*}
+    \delta = \sqrt{\frac{\rho_{Cu}}{\pi f_{sw} \mu_0}} = \sqrt{\frac{1.724 \times 10^{-8} \; \Omega\mathrm{m}}{\pi \times 170 \times 10^3 \; \mathrm{Hz} \times 4\pi \times 10^{-7} \; \mathrm{H/m}}} = 1.603 \times 10^{-4} \; \mathrm{m} = 0.16 \; \mathrm{mm}
+\end{equation*}
+\end{framed}
+
+\fbox{$ \delta = 0.16$ \qquad $\mathrm{mm}$} \hfill\fbox{\qquad / 2 pt.}
+
+
+\subsection{Q15: Allocation of the Winding Window} 
+Taking into account the RMS current expected in each winding, the number of turns, and the total current calculated in the first section, calculate the fraction $\upalpha_\mathrm{w}$ of the winding area that should be allocated to each of your windings. 
+
+\begin{framed}
+The optimal area allocation for each winding is:
+\begin{equation*}
+    \alpha_{w,j} = \frac{N_j I_{j,RMS}}{N_{pri} I_{tot}}
+\end{equation*}
+\begin{align*}
+    \alpha_{w,pri} &= \frac{N_{pri} \cdot I_{pri,RMS}}{N_{pri} \cdot I_{tot}} = \frac{22 \times 2.01}{22 \times 4.31} = 0.467 \\
+    \alpha_{w,sec} &= \frac{N_{sec} \cdot I_{sec,RMS}}{N_{pri} \cdot I_{tot}} = \frac{4 \times 11.18}{22 \times 4.31} = 0.471 \\
+    \alpha_{w,aux} &= \frac{N_{aux} \cdot I_{aux,RMS}}{N_{pri} \cdot I_{tot}} = \frac{8 \times 0.8}{22 \times 4.31} = 0.067
+\end{align*}
+The sum is $0.467 + 0.471 + 0.067 \approx 1.01$, close to unity as expected. The slight deviation arises because $I_{tot}$ uses the ideal turns ratios while the $\alpha$ formulas use the actual integer turn counts.
+\end{framed}
+
+\fbox{$ \upalpha_\mathrm{w,pri} = 0.47$} \quad \fbox{$\upalpha_\mathrm{w,sec} = 0.47$} \quad \fbox{$\upalpha_\mathrm{w,aux} = 0.067$} \hfill\fbox{\qquad / 2 pt.}
+
+
+\subsection{Q16: Winding Area and Mean Length of Turns}
+Considering the selected core, report the available winding area and the mean length of turns (MLT).
+
+\textbf{Note}: to verify that you picked the correct data, you can calculate $K_\mathrm{gfe}$ and compare it to the one in Table \ref{tab:availablematerial}. 
+
+\fbox{$ A_\mathrm{w} = 0.65$ \qquad $\mathrm{cm}^2$}  \qquad  \fbox{$ MLT = 5.18$ \qquad $\mathrm{cm}$}\hfill\fbox{\qquad / 2 pt.}
+
+
+\subsection{Q17: Maximum Wire Cross-Section}
+Considering the dimensions of the selected core and the allocated fraction for each wire winding, calculate the maximum wire cross-section that would fit in the available space. 
+
+\begin{framed}
+The maximum conductive area per turn for each winding is:
+\begin{equation*}
+    A_{w,j,max} = \frac{\alpha_{w,j} \cdot K_u \cdot W_A}{N_j}
+\end{equation*}
+\begin{align*}
+    A_{w,pri,max} &= \frac{0.467 \times 0.45 \times 0.65}{22} = 6.20 \times 10^{-3} \; \mathrm{cm}^2 = 0.620 \; \mathrm{mm}^2 \\
+    A_{w,sec,max} &= \frac{0.471 \times 0.45 \times 0.65}{4} = 3.45 \times 10^{-2} \; \mathrm{cm}^2 = 3.45 \; \mathrm{mm}^2 \\
+    A_{w,aux,max} &= \frac{0.067 \times 0.45 \times 0.65}{8} = 2.47 \times 10^{-3} \; \mathrm{cm}^2 = 0.247 \; \mathrm{mm}^2
+\end{align*}
+\end{framed}
+
+\fbox{$ A_\mathrm{w,pri,max} = 6.20\text{e-3}$ \qquad $\mathrm{cm}^2$} \quad \fbox{$A_\mathrm{w,sec,max} = 3.45\text{e-2} \;\mathrm{cm}^2$} \quad \fbox{$A_\mathrm{w,aux,max} = 2.47\text{e-3} \;\mathrm{cm}^2$} \hfill\fbox{\qquad / 2 pt.}
+
+
+\subsection{Q18: Target Current Density} 
+Densely packed multi-layer windings cannot dissipate heat as effectively as wires in free-air. 
+In fact, there is a trade-off between copper losses, temperature rise, and power density. 
+Considering the typical values provided in the slides, select a current density constraint as a starting point for your design. 
+In the following steps of the design or prototyping process, you might adjust this constraint and re-iterate your design to change your design point with respect to the above-mentioned trade-off. 
+Note that, due to discrete wire gauges, it will not be possible to exactly match the selected value. \\
+
+\fbox{$J_\mathrm{w}^*$ = 4.5 \qquad \qquad $A/\mathrm{mm}^{2} $} \hfill\fbox{\qquad / 1 pt.}
+
+
+\subsection{Q19: Required Conductor Area} 
+Considering the target current density defined in Q18 and the RMS current expected in your windings according to the simulations performed in Report 1, evaluate the total conductive areas $A_\mathrm{TC}$ needed to satisfy your requirements. 
+Compare this area with the maximum available in the core you selected (see the answer from previous question). 
+If the available area is smaller than the needed one, go back and select a bigger core (Q8). 
+Be aware that the core selection will also be influenced by the answers to the next questions.  
+Note that if the needed area is only slightly bigger than the maximum available one, you can choose to proceed with your selected core; however, if the area is barely sufficient, the utilization factor that you will calculate in a following question (Q21) could determine that your design is not feasible.  
+\\
+
+\begin{framed}
+The required conductor area for each winding at $J_w^* = 4.5 \; \mathrm{A/mm^2}$:
+\begin{align*}
+    A_{TC,pri} &= \frac{I_{pri,RMS}}{J_w^*} = \frac{2.01}{4.5} = 0.45 \; \mathrm{mm}^2\\
+    A_{TC,sec} &= \frac{I_{sec,RMS}}{J_w^*} = \frac{11.18}{4.5} = 2.49 \; \mathrm{mm}^2\\
+    A_{TC,aux} &= \frac{I_{aux,RMS}}{J_w^*} = \frac{0.8}{4.5} = 0.18 \; \mathrm{mm}^2
+\end{align*}
+Comparing with the per-turn maxima from Q17: the primary required area (0.45 mm$^2$) is within the available 0.620 mm$^2$, the secondary (2.49 mm$^2$) within 3.45 mm$^2$, and the auxiliary (0.18 mm$^2$) within 0.247 mm$^2$. All constraints are satisfied.
+\end{framed}
+
+\fbox{$ A_\mathrm{TC,pri} = 0.45$ \qquad $mm^2$} \quad \fbox{$A_\mathrm{TC,sec} = 2.49$ \qquad $mm^2$} \quad \fbox{$A_\mathrm{TC,aux} = 0.18$ \qquad $mm^2$} \hfill\fbox{\qquad / 3 pt.}
+
+
+\subsection{Q20: Wire Selection} 
+Select the wires for your windings from the available wires in Table \ref{tab:availablewiresBare} and Table \ref{tab:availablewiresLitz}. 
+In the answer box, indicate the wire of your choice with the label given in the tables and provide the current density you expect with that wire. 
+\\
+
+\textbf{Notes}:
+\begin{itemize}
+    \item For Magnet Wires (Table \ref{tab:availablewiresBare}), you can neglect the thickness of the isolation layer, i.e., you can assume that the diameter of the wire is the diameter of the conductor. 
+    \item For litz Wires (Table \ref{tab:availablewiresLitz}), the total conductive area is given in the Table. 
+    \item Your technology choice (magnet wire or litz wire) will affect your losses and the size of your transformer; you may want to reconsider your choice after calculating AC losses in a following question (Q23).  
+    \item Once again, consider the target current density from Q18 and the expected RMS current from Report 1, and use the expected total conductor area as a guideline. 
+    \item Due to the limited number of wires available, you may not be able to obtain exactly your target current density; choose a reasonably-close value considering the wire technology of your choice. 
+    \item Check that the area needed for your selected winding is smaller than the maximum available one; otherwise, reconsider your core choice (Q8). 
+    \item If you cannot satisfy the requirements with the available wires, you are allowed to parallel the windings. 
+    Only in this case, write the number of parallels and a letter x before the wire reference in the answer box. 
+    For example, "2xM7" means two wires of type M7 in parallel. 
+\end{itemize}
+
+\begin{framed}
+At $f_{sw} = 170 \; \mathrm{kHz}$, $\delta = 0.16 \; \mathrm{mm}$, which is less than the radius of any solid magnet wire, making skin effect significant. Litz wire is selected for the primary and secondary windings to mitigate skin effect losses. \\
+
+\textbf{Primary (L1):} Litz wire L1 has a total conductive area of $0.78 \; \mathrm{mm}^2$. Each strand has diameter $0.2 \; \mathrm{mm}$ (radius $0.1 \; \mathrm{mm} < \delta$), so skin effect is negligible at strand level. $J_{pri} = 2.01/0.78 = 2.58 \; \mathrm{A/mm^2}$.\\
+
+\textbf{Secondary (L4):} Litz wire L4 has $2.51 \; \mathrm{mm}^2$ conductive area. $J_{sec} = 11.18/2.51 = 4.46 \; \mathrm{A/mm^2}$, close to target.\\
+
+\textbf{Auxiliary (M1):} Magnet wire M1 (diameter $0.65 \; \mathrm{mm}$, area $0.332 \; \mathrm{mm^2}$) is sufficient since the auxiliary current is low. $J_{aux} = 0.8/0.332 = 2.41 \; \mathrm{A/mm^2}$.
+\end{framed}
+
+\fbox{Selected wire 1: L1} \quad 
+\fbox{$J_\mathrm{w,pri,selected} = 2.58 \;\mathrm{A/mm}^2$}  \\ 
+\fbox{Selected wire 2: L4} \quad 
+\fbox{$J_\mathrm{w,sec,selected} = 4.46 \;\mathrm{A/mm}^2$} \\ 
+\fbox{Selected wire aux: M1} \quad 
+\fbox{$J_\mathrm{w,aux,selected} = 2.41 \;\mathrm{A/mm}^2$}
+\hfill\fbox{\qquad / 4 pt.}\\
+
+
+\subsection{Q21: Window Utilization Factor} 
+Considering the core and wires you selected, calculate the current window utilization factor $K_\mathrm{u,real}$ to verify whether the core window area is overly packed before proceeding to the actual realization of the transformer. 
+Compare it with your initial estimate in Q4. 
+
+
+\begin{framed}
+The total conductive area of all windings:
+\begin{equation*}
+    A_{Cu,tot} = N_{pri} \cdot A_{w,L1} + N_{sec} \cdot A_{w,L4} + N_{aux} \cdot A_{w,M1}
+    = 22 \times 0.0078 + 4 \times 0.0251 + 8 \times 0.003318 = 0.2985 \; \mathrm{cm}^2
+\end{equation*}
+\begin{equation*}
+    K_{u,real} = \frac{A_{Cu,tot}}{W_A} = \frac{0.2985}{0.65} = 0.459
+\end{equation*}
+This is close to the initial estimate of $K_u = 0.45$, confirming the design is feasible.
+\end{framed}
+
+\fbox{$K_\mathrm{u,real}$ = 0.46 } \hfill\fbox{\qquad / 2 pt.}
+
+
+\newpage
+\section{Transformer -- Evaluation of Losses}
+
+
+\subsection{Q22: DC Winding Resistance} 
+Give a reasonable expected temperature $T_\mathrm{w}$ for your windings.
+Calculate the DC winding resistances $R_\mathrm{DC}$ of the designed windings using the MLT (extracted from the datasheet), $A_\mathrm{w}$ (from selected wires, using the total conductive area), the resistivity of copper ($\rho = 1.724 \cdot 10^{-6} \Omega \, \mathrm{cm}$), and the temperature coefficient for copper $\upalpha_\mathrm{T} = 0.003862 \mathrm{K}^{-1}$. 
+
+\begin{framed}
+We assume a winding temperature of $T_w = 80 \; ^\circ\mathrm{C}$. The temperature-adjusted resistivity is:
+\begin{equation*}
+    \rho(T_w) = \rho_{20} \left[1 + \alpha_T (T_w - 20)\right] = 1.724 \times 10^{-6} \times [1 + 0.003862 \times 60] = 2.124 \times 10^{-6} \; \Omega\mathrm{cm}
+\end{equation*}
+DC winding resistance: $R_{DC} = \rho(T_w) \cdot N \cdot MLT / A_w$
+\begin{align*}
+    R_{DC,pri} &= \frac{2.124 \times 10^{-6} \times 22 \times 5.18}{0.0078} = 31.02 \times 10^{-3} \; \Omega\\
+    R_{DC,sec} &= \frac{2.124 \times 10^{-6} \times 4 \times 5.18}{0.0251} = 1.75 \times 10^{-3} \; \Omega\\
+    R_{DC,aux} &= \frac{2.124 \times 10^{-6} \times 8 \times 5.18}{0.003318} = 26.52 \times 10^{-3} \; \Omega
+\end{align*}
+\end{framed}
+
+\fbox{$T_\mathrm{w}$ = 80 \qquad $\qty{}{\celsius}$} \quad 
+\fbox{$R_\mathrm{DC,pri}$ = 31.02 m$\Omega$} \quad 
+\fbox{$R_\mathrm{DC,sec}$ = 1.75 m$\Omega$} \quad 
+\fbox{$R_\mathrm{DC,aux}$ = 26.52 m$\Omega$} \hfill\fbox{\qquad / 3 pt.}
+
+
+\subsection{Q23: AC Winding Resistance} 
+Calculate the AC winding resistance $R_\mathrm{AC}$ considering only the skin effect (i.e., neglecting proximity effects and other phenomena). 
+If your skin depth is lower than the diameter of your wire, the ratio between AC and DC resistance---known as $F_\mathrm{R}$ factor---can be approximated as 
+\begin{equation}
+    F_\mathrm{R} \approx \frac{d_\mathrm{w}}{4\delta} 
+\end{equation}
+(this formula can be found in the book "High frequency magnetic components" by M. K. Kazimierczuk, page 190 for the second edition). 
+If this condition is not met, then you can reasonably assume a uniform current density (again, neglecting proximity effects). 
+\textbf{Note}: in the case of a litz wire, you can consider the diameter of the strand. 
+
+\begin{framed}
+For the Litz wires (L1, L4), each strand has diameter $d_{strand} = 0.2 \; \mathrm{mm}$, so the strand radius ($0.1 \; \mathrm{mm}$) is less than the skin depth ($\delta = 0.16 \; \mathrm{mm}$). Current density is uniform within each strand, so $F_R = 1$ for L1 and L4:
+\begin{equation*}
+    R_{AC,pri} = R_{DC,pri} = 31.02 \; \mathrm{m}\Omega, \qquad R_{AC,sec} = R_{DC,sec} = 1.75 \; \mathrm{m}\Omega
+\end{equation*}
+For magnet wire M1 ($d_{M1} = 0.65 \; \mathrm{mm}$), the wire radius ($0.325 \; \mathrm{mm}$) exceeds the skin depth, so:
+\begin{equation*}
+    F_{R,aux} = \frac{d_{M1}}{4\delta} = \frac{0.65}{4 \times 0.16} = 1.014
+\end{equation*}
+\begin{equation*}
+    R_{AC,aux} = F_{R,aux} \times R_{DC,aux} = 1.014 \times 26.52 \times 10^{-3} = 26.89 \; \mathrm{m}\Omega
+\end{equation*}
+\end{framed}
+
+\fbox{$R_\mathrm{AC,pri}$ = 31.02 m$\Omega$} \quad \fbox{$R_\mathrm{AC,sec}$ = 1.75 m$\Omega$} \quad \fbox{$R_\mathrm{AC,aux}$ = 26.89  m$\Omega$} \hfill\fbox{\qquad / 4 pt.}
+
+
+\subsection{Q24: DC and AC Copper Losses} 
+Calculate the total DC copper losses $P_\mathrm{Cu,DC}$ and AC copper losses $P_\mathrm{Cu,AC}$ arising due to Joule effect in the windings. 
+Perform the calculation considering the nominal power at both the minimum and maximum input voltage. 
+Calculate the percentage of AC copper losses relative to the nominal output power. 
+This gives you the expected efficiency drop due to the winding losses. 
+
+\begin{framed}
+At $V_{in,min} = 30 \; \mathrm{V}$: $I_{pri,RMS} = 2.01 \; \mathrm{A}$, $I_{sec,RMS} = 11.18 \; \mathrm{A}$ \\
+At $V_{in,max} = 60 \; \mathrm{V}$: $I_{pri,RMS} = 1.19 \; \mathrm{A}$, $I_{sec,RMS} = 6.59 \; \mathrm{A}$ \\
+($I_{aux} = 0.8 \; \mathrm{A}$ always.)
+
+\textbf{At $V_{in,min}$:}
+\begin{align*}
+    P_{Cu,DC} &= R_{DC,pri} I_{pri}^2 + R_{DC,sec} I_{sec}^2 + R_{DC,aux} I_{aux}^2 \\
+              &= 31.02\text{e-3} \times 2.01^2 + 1.75\text{e-3} \times 11.18^2 + 26.52\text{e-3} \times 0.8^2 = 0.36 \; \mathrm{W} \\
+    P_{Cu,AC} &= R_{AC,pri} I_{pri}^2 + R_{AC,sec} I_{sec}^2 + R_{AC,aux} I_{aux}^2 = 0.36 \; \mathrm{W}
+\end{align*}
+
+\textbf{At $V_{in,max}$:}
+\begin{align*}
+    P_{Cu,DC} &= 31.02\text{e-3} \times 1.19^2 + 1.75\text{e-3} \times 6.59^2 + 26.52\text{e-3} \times 0.8^2 = 0.14 \; \mathrm{W} \\
+    P_{Cu,AC} &= 0.14 \; \mathrm{W}
+\end{align*}
+(The auxiliary wire $F_R$ factor is so close to 1 that $P_{Cu,AC} \approx P_{Cu,DC}$.)
+\end{framed}
+
+With minimum input voltage:
+\fbox{$P_\mathrm{Cu,DC}$ = 0.36 \SI{}{\W}} and \fbox{$P_\mathrm{Cu,AC}$ = 0.36 \SI{}{\W}}, which corresponds to \fbox{0.72 \SI{}{\percent} of the output power.}\\
+
+With maximum input voltage:
+\fbox{$P_\mathrm{Cu,DC}$ = 0.14 \SI{}{\W}} and \fbox{$P_\mathrm{Cu,AC}$ = 0.14 \SI{}{\W}}, which corresponds to \fbox{0.27 \SI{}{\percent} of the output power.}\\
+
+\hfill\fbox{\qquad / 3 pt.}\\
+
+
+\subsection{Q25: Estimation of Core Losses and Core Temperature} 
+Using the plot of the loss density provided in the core material's data sheet (\href{https://www.tdk-electronics.tdk.com/download/528882/990c299b916e9f3eb7e44ad563b7f0b9/pdf-n87.pdf}{N87}), estimate the core losses $P_\mathrm{core}$ of the designed transformer. 
+The core volume can be found in the datasheet of the core shape you selected. 
+Then, calculate the core losses as a percentage of the nominal output power.
+In addition, estimate the temperature rise of your transformer's core, considering an ambient temperature of \qty{40}{\celsius}. 
+You can find values for the thermal resistance $R_\mathrm{th}$ and the temperature rise limit of different materials in the provided documents. 
+Make sure that the temperature rise $\Delta T$ above ambient is reasonable and, more importantly, compatible with the material; if this is not the case, review your core and wire selection.
+
+\begin{framed}
+The core loss is computed using the Steinmetz expression with the same $\beta = 2.57$ used to define $K_{fe}$. The actual operating flux density with $N_{pri} = 22$ is $\Delta B = \lambda_1 / (2 N_{pri} A_c) = 0.076 \; \mathrm{T}$. Using $K_{fe} = 49.09 \; \mathrm{W/(T^{2.57} \cdot cm^3)}$ and the core volume from the E25/13/7 datasheet $V_e = 3020 \; \mathrm{mm^3} = 3.020 \; \mathrm{cm^3}$:
+\begin{equation*}
+    P_{core} = K_{fe} \cdot (\Delta B)^{\beta} \cdot V_e = 49.09 \times (0.076)^{2.57} \times 3.020 = 0.20 \; \mathrm{W} \quad (0.40\% \; \text{of } P_{nom})
+\end{equation*}
+From the EPCOS thermal resistance table, $R_{th}(\mathrm{E25/13/7}) = 40 \; \mathrm{K/W}$. Total losses at worst case: $P_{loss} = P_{Cu,AC} + P_{core} = 0.36 + 0.20 = 0.56 \; \mathrm{W}$.
+\begin{equation*}
+    \Delta T = P_{loss} \times R_{th} = 0.56 \times 40 = 22 \; \mathrm{K}
+\end{equation*}
+Maximum core temperature $= 40 + 22 = 62 \; ^\circ\mathrm{C}$, well within the N87 operating range (Curie temp $> 210 \; ^\circ\mathrm{C}$).
+\end{framed}
+
+\fbox{$P_\mathrm{core}$ = 0.20 \SI{}{\W}} which corresponds to \fbox{0.40 \SI{}{\percent} of the output power. } \\ \fbox{$\Delta T$ = 22 \qty{}{\K}} \hfill\fbox{\qquad / 3 pt.}
+
+
+\subsection{Q26: Overall losses} 
+For the worst-case operating condition, calculate the total losses (copper and core) expected in your transformer and compare them with the loss budget you defined in Q5. 
+
+\begin{framed}
+The worst-case operating point is at $V_{in,min} = 30 \; \mathrm{V}$ (highest RMS currents). Total transformer losses:
+\begin{equation*}
+    P_{loss} = P_{Cu,AC,Vmin} + P_{core} = 0.36 + 0.20 = 0.56 \; \mathrm{W}
+\end{equation*}
+This is significantly below the loss budget of $P_{tot} = 4.78 \; \mathrm{W}$, confirming the design is well within budget.
+\end{framed}
+
+\fbox{$P_\mathrm{loss}$ = 0.56 \SI{}{\W}}  \hfill\fbox{\qquad / 3 pt.}
+
+
+\newpage
+\section{Transformer -- Design Summary}
+\subsection{Q27: DAB transformer Design} 
+Fill \Cref{tab:trafo_summary} with your design results. 
+Do not forget to include the appropriate units.
+
+\begin{framed}
+\begin{table}[H]
+\centering
+\caption{Design summary of the transformer}
+\label{tab:trafo_summary}
+\begin{tabular}{|c|c|p{2.5cm}|}
+	\multicolumn{3}{c}{\textbf{Electrical Specifications}}\\
+	\hline
+	Primary current & $I_{\mathrm{w,pri},\mathrm{RMS}}$ & 2.01 A\\
+	\hline
+	Secondary current & $I_{\mathrm{w,sec},\mathrm{RMS}}$ & 11.18 A\\
+	\hline
+	Auxiliary current & $I_{\mathrm{w,aux},\mathrm{RMS}}$ & 0.8 A\\
+    \hline
+    Magnetizing inductance & $L_\mathrm{m}$ & 0.90 mH\\
+	\hline
+	\multicolumn{3}{c}{\textbf{Core specifications}}\\
+	\hline
+	Core shape & - & E25/13/7\\
+	\hline
+	Coil former & - & B66208X1010T001\\
+	\hline
+	Core material & - & N87\\
+	\hline
+	Max flux density & $\Delta B$ & 0.076 T\\
+	\hline
+	\multicolumn{3}{c}{\textbf{Winding Specifications}}\\
+	\hline
+	Primary wire & $\varnothing$ & L1 (Litz, 25 str.)\\
+	\hline
+	Number of turns for primary & $N_\mathrm{pri}$ & 22\\
+	\hline
+	Secondary wire & $\varnothing$ & L4 (Litz, 80 str.)\\
+	\hline
+	Number of turns for secondary & $N_\mathrm{sec}$ & 4\\
+	\hline
+	Auxiliary wire & $\varnothing$ & M1 (magnet, $\diameter 0.65$ mm)\\
+	\hline
+	Number of turns for auxiliary & $N_\mathrm{aux}$ & 8\\
+	\hline
+	\multicolumn{3}{c}{\textbf{Losses and temperature rise (worst-case)}}\\
+	\hline
+	Core losses &  $P_\mathrm{core}$ & 0.200 W\\
+	\hline
+	Winding losses & $P_\mathrm{Cu,AC}$ & 0.362 W\\
+	\hline
+	Total transformer losses & $P_\mathrm{loss}/P_\mathrm{out}$ & 1.12 \SI{}{\percent}\\
+	\hline
+	Expected Temperature rise & $\Delta T$ & 22 \SI{}{K} \\
+	\hline
+\end{tabular}
+\end{table}
+\end{framed}
+
+\hfill\fbox{\qquad / 1 pt.}\\
+
+
+\subsection{Q28: Overall Efficiency of the Converter}  
+Taking into account the results of the Loss Tool of Report 1, estimate the best-case and worst-case efficiency of your DAB converter for the nominal output power considering the transformer losses estimated theoretically in the previous questions. 
+
+\begin{framed}
+From Report 1, the total semiconductor losses at worst-case ($V_{in,min}$, $P_{nom}$) are:
+\begin{align*}
+    P_{cond,pri} &= 1.297 \; \mathrm{W}, \quad P_{cond,sec} = 1.197 \; \mathrm{W}\\
+    P_{sw,pri} &= 1.263 \; \mathrm{W}, \quad P_{sw,sec} = 2.140 \; \mathrm{W}\\
+    P_{semi,total} &= 5.90 \; \mathrm{W}
+\end{align*}
+Including transformer losses:
+\begin{align*}
+    P_{total,worst} &= P_{semi} + P_{trafo,worst} = 5.90 + 0.56 = 6.46 \; \mathrm{W}\\
+    P_{total,best}  &= P_{semi} + P_{trafo,best}  = 5.90 + 0.34 = 6.24 \; \mathrm{W}
+\end{align*}
+where $P_{trafo,best} = P_{Cu,AC,Vmax} + P_{core} = 0.14 + 0.20 = 0.34 \; \mathrm{W}$ (at $V_{in,max}$).
+\begin{equation*}
+    \eta_{worst} = \frac{P_{nom}}{P_{nom} + P_{total,worst}} = \frac{50}{56.46} = 88.6\%, \quad
+    \eta_{best} = \frac{50}{56.24} = 88.9\%
+\end{equation*}
+The dominant losses are semiconductor switching and conduction losses. Transformer losses contribute approximately 1\% additional efficiency reduction.
+\end{framed}
+
+\fbox{$\eta_{\mathrm{DAB,best}} = 88.9 $\SI{}{\percent}}\qquad \fbox{$\eta_{\mathrm{DAB,worst}} = 88.6 $\SI{}{\percent}} \hfill\fbox{\qquad / 3 pt.}
+
+
+\newpage
+\section{Transformer -- Building Procedure}
+
+
+
+
+
+\subsection{Q29: Wiring of the Transformer} 
+Based on the theoretical calculations done above, choose:  
+\begin{itemize}
+    \item 1x Coil former \textbf{! Careful: Pins are easy to bend and break! The main structure is made of plastic, don't push clamps too hard!}
+    \item 2x Core halves \textbf{! Careful: Very fragile! Do not drop or scratch!}
+    \item 2x Yokes
+\end{itemize}
+Then, follow these steps:
+\begin{itemize}
+    \item Proceed with these items to the assembly station, and prepare the coil former. 
+    \item Carefully consider the following notes before proceeding:
+    \begin{itemize}
+        \item Since an inductor will be added in series later on to obtain the desired inductance value for the DAB, the transformer should have the smallest leakage inductance, which is determined by the relative position (and geometry) of the windings. Closer windings will have lower leakage inductance.
+        \item Therefore, the windings can be interleaved to mitigate the proximity effects, i.e., reducing the winding losses. This is suggested to avoid significant overheating of the transformer (remember that proximity effects have been neglected in the previous calculations, so the temperature increase will be higher than predicted).
+        \item While the insulating varnish of the windings is sufficient for the operating voltage of the converter, you can consider adding some layers of kapton tape; this will ensure that the isolation is guaranteed even if you accidentally scratch the isolating varnish, but your transformer will run much hotter because the tape will hinder the heat exchange.
+    \end{itemize}
+    
+     
+    \item Plan the length, the direction, and the layers of the windings before starting to wind. Consider that interleaving means wiring all three windings at the same time.
+    Leave some margin at the end of each side of the windings to make the following steps easier. 
+    Mark the beginning and end of each of your windings to help you connecting them appropriately.
+    \item Wind the appropriate number of turns for your primary and your two secondaries using the selected wire. 
+    \item Insert a single core half into the coil former, making sure not to scratch the insulating layer of the wires.
+    \item Insert the second core half into the other side of the coil former, making sure not to scratch the insulating layer of the wires. 
+    \item Use the yokes to hold the transformer together. It might be required to use a bit of force; use the provided tools and be careful not to break the cores. 
+\end{itemize}
+
+When the assembly is completed, add a picture of the fully assembled transformer in the answer box.
+
+\begin{framed}
+    \begin{figure} [H]
+        \centering
+        \includegraphics[width=0.8\linewidth]{transformer_pic_soldered.jpeg}
+        \caption{Fully Assembled Transformer}
+        \label{fig:Q29}
+    \end{figure}
+\end{framed}
+
+\hfill\fbox{\qquad / 2 pt.}
+
+
+
+
+
+\subsection{Q30: Verifying the Wiring Directions} 
+Using the LCR meter as a supply connected to the terminals of the primary winding, verify the winding direction of the secondary windings by following the steps below:
+\begin{itemize}
+    \item Remove the insulation layer from the wire ends. 
+    If you are using bare wire, you need to scratch the varnish with sandpaper or scissors' blades. 
+    If you are using Litz wires, you need to terminate them using a soldering bath (keep the wire inside the bath for 5 to 20 seconds according to the size of your wire).
+    \item Set the frequency on the LCR meter to 10 kHz;
+    \item Mark the terminal of the primary winding connected to the high potential of the LCR;
+    \item Measure the voltage across the secondary winding;
+    \item If the voltage is in phase with the primary voltage, mark it as the positive terminal; otherwise, mark it as the negative terminal.
+    \item Repeat the procedure in the previous two points for the auxiliary winding.
+\end{itemize}
+Provide a picture of the transformer with the markings on the windings. 
+\begin{framed}
+    \begin{figure} [H]
+        \centering
+        \includegraphics[width=0.8\linewidth]{transformer_pic_soldered.jpeg}
+        \caption{Marked wire directions, where the red tape indications the positive terminal}
+        \label{fig:Q30}
+    \end{figure}
+\end{framed}
+\hfill\fbox{\qquad / 2 pt.}
+
+
+
+
+
+
+\subsection{Q31: Soldering} 
+Solder the windings to the respective pins of the coil former and provide a picture of the final soldered transformer. 
+
+\textbf{Note}: Make sure to solder the winding terminals to the intended pins (a suggestion is provided in Figure \ref{soldering suggestion}).
+
+\textbf{Note}: You need to remove the insulation layer from the wire ends before soldering. 
+If you are using bare wire, you need to scratch the varnish with sandpaper or scissors' blades. 
+If you are using Litz wires, you need to terminate them using a soldering bath (keep the wire inside the bath for 5 to 20 seconds according to the size of your wire). 
+
+
+Be aware that the wire can get very hot. \textbf{Do not burn your fingers!!!}
+\\
+
+Add a picture in the answer box after completing the soldering process.
+
+\begin{figure}[htb]
+   \centering
+   \includegraphics[width=0.7\textwidth]{gfx/coilformer.pdf}
+
+    \caption{Suggested exemplary connection of the windings on the coil former (on the left) and the corresponding PCB footprint (on the right). This is only an example and, therefore, your coil former might be different. }
+\label{soldering suggestion}
+\end{figure}
+
+\begin{framed}
+    \begin{figure} [H]
+        \centering
+        \includegraphics[width=0.8\linewidth]{transformer_pic_soldered.jpeg}
+        \caption{Soldered Transformer}
+        \label{fig:Q31}
+    \end{figure}
+\end{framed}
+
+\hfill\fbox{\qquad / 2 pt.}
+
+
+
+
+
+
+
+
+\newpage
+\section{Transformer --  Prototype Measurement}
+
+
+
+\subsection{Q32: Open-Circuit Test with LCR Meter} 
+To estimate the magnetizing inductance, perform an open-circuit test using the LCR Meter. 
+Keep both secondary windings open and measure the inductance on the primary winding (using Ls mode). 
+Show a picture of your measurement setup in the answer box and report the inductance value with the appropriate unit.
+
+
+\begin{framed}
+    \begin{figure} [H]
+        \centering
+        \includegraphics[angle=180,width=0.8\linewidth]{Q32.jpeg}
+        \caption{Open circuit test with LCR Meter}
+        \label{fig:Q32}
+    \end{figure}
+ 
+\end{framed}
+\fbox{$L_\mathrm{m}= 991.34 \; \mu H \qquad\qquad\qquad $} at \fbox{$f= 170 \qquad kHz$}  \hfill \fbox{\qquad / 2 pt.}
+
+
+
+
+
+
+
+
+
+
+\subsection{Q33: Short-Circuit Test with LCR Meter} 
+To estimate your leakage inductance and the total winding resistance, perform a short-circuit test using the LCR Meter. 
+Short circuit both secondary windings using wires or clips, and measure the inductance and resistance (Ls-Rs mode) on the primary winding. 
+Show a picture of your measurement setup in the answer box. 
+Compare the inductance value with your desired DAB inductance to ensure that your leakage inductance is smaller. 
+If the constraint is not fulfilled, rewind your transformer by keeping the windings closer to each other. 
+Then, compare the measured resistance with the one you estimated in Q25. 
+\textbf{Note}: The value you measure is the combined effect of your primary-side winding resistance and all the other winding resistances reflected at the primary side.  
+\begin{framed}
+    \begin{figure} [H]
+        \centering
+        \includegraphics[width=0.8\linewidth]{Q33.jpeg}
+        \caption{Short circuit test with LCR Meter}
+        \label{fig:Q33}
+    \end{figure}
+As shown, the measured resistance value of $0.89 \; \ohm $ is orders of magnitude larger than the calculated values for DC and AC winding resistance, which are all given in $m\ohm$.
+\end{framed}
+
+\fbox{$L_\mathrm{leak,tot,pri}= 11.56\qquad \upmu \mathrm{H}$}  \qquad \fbox{$R_\mathrm{s,tot,pri}= 0.89\qquad \Omega$} at \fbox{$f= 170 \qquad \mathrm{kHz}$}    \hfill \fbox{\qquad / 3 pt.}
+
+
+
+
+
+
+
+\subsection{Q34: Open-Circuit test with a Frequency Response Analyzer} 
+Validate the measurements in the previous open-circuit test by using the provided frequency response analyzer (Omicron Bode 100). 
+Keep both secondary windings open and measure the inductance (Impedance Analysis/One-Port/Ls) on the primary winding. 
+Provide a screenshot showing the measured inductance for a frequency range from 100 Hz to 1 MHz. 
+
+\begin{framed}
+    \begin{figure} [H]
+        \centering
+        \includegraphics[width=0.75\linewidth]{Q34.png}
+        \caption{Open-circuit test with frequency response analyser}
+        \label{fig:Q34}
+    \end{figure}
+ 
+\end{framed}
+\hfill \fbox{\qquad / 3 pt.}
+
+
+
+
+
+
+
+\subsection{Q35: Short-Circuit Test with Frequency Response Analyzer} 
+Validate the measurements in the previous short-circuit test by using the provided frequency response analyzer (Omicron Bode 100). 
+Short Circuit both secondary windings and measure the inductance and resistance (Impedance Analysis/One-Port/Ls+Rs) on the primary winding. 
+Provide a screenshot showing both the measured inductance and the measured resistance for a frequency range from 100 Hz to 1 MHz. Note the effect of frequency on your resistance. 
+
+\begin{framed}
+    \begin{figure} [H]
+        \centering
+        \includegraphics[width=0.75\linewidth]{Q35.png}
+        \caption{Short-circuit test with frequency response analyser}
+        \label{fig:placeholder}
+    \end{figure}
+ 
+\end{framed}
+\hfill \fbox{\qquad / 3 pt.}
+
+
+
+
+
+
+
+
+
+
+
+
+\subsection{Q36: Saturation Measurement} 
+Using the power choke meter (DPG10-1000B), execute the saturation test and provide the results below. 
+Follow these steps: 
+\begin{itemize}
+    \item Keep the secondary windings open.
+    \item Connect both the Force and Sense cables to the power choke meter and to the terminals of the primary.
+    \item Once connected, cover with the provided Plexiglas box.
+    \item \textbf{DO NOT TOUCH IT until the end of the measuring process. You could get seriously injured!}
+    \item In the control software: 
+    \begin{itemize}
+        \item Set the maximum voltage to 60 V;
+        \item Set the maximum pulse duration to 200 $\upmu \mathrm{s}$ (increase it if necessary);
+        \item Set the maximum current to the maximum magnetizing current rounded \textbf{up} to the nearest integer. 
+    \end{itemize}  
+    \item Start the measurement.
+\end{itemize}
+
+Verify that your core is not saturating, write the maximum value of the magnetizing current $I_\mathrm{m,peak}$ below, and provide the curves of both the incremental and the secant inductance in the answer box, along with a picture of the measuring setup. 
+In addition, provide a concise reason for why you believe the core is not saturating.  
+
+
+\begin{framed}
+From Q32, we take $L_m = 991.34 \; \mu H$. Hence:
+\begin{equation*}
+    I_{m,peak} = \frac{V_{max} \cdot t_{pulse}}{4L_m} = \frac{60 \;V\times \frac{1}{170 \times 10^3}\;s}{4 \times 991.34 \times 10^{-6} \; H} \approx 0.09 \; A
+\end{equation*}
+
+    \begin{figure} [H]
+        \centering
+        \includegraphics[angle=-90,width=0.75\linewidth]{Q36.jpeg}
+        \caption{Saturation Measurements}
+        \label{fig:Q36}
+    \end{figure}
+
+As shown on the graph $I_{m,peak}$ is in the region before the curve drops off. As such the core is not saturating. 
+\end{framed}
+
+
+\fbox{$I_\mathrm{m,peak}= \qquad \mathrm{A}$}
+
+\hfill\fbox{\qquad / 4 pt.}
+
+
+
+
+
+
+\subsection{Q37: Magnetizing Current and Voltage Ratio Check} 
+Using the provided hardware setup and assisted by a TA, you will excite your transformer at the operating frequency and maximum output voltage. 
+Report the oscilloscope acquisition of primary voltage, secondary voltages, and magnetizing current in the box below, along with a photo of the test setup. Check that the voltage ratios from the primary to the secondaries are correct. 
+\textbf{Note}: keep the test as short as possible. 
+
+
+
+
+\begin{framed}
+    \begin{figure} [H]
+        \centering
+        \includegraphics[angle=180,width=0.75\linewidth]{Q37.jpeg}
+        \caption{Magnetising current and voltage ratio check}
+        \label{fig:Q37}
+    \end{figure}
+
+Primary-secondary turns ratio:
+\begin{equation}
+    n = \frac{\Delta V_{pri}}{\Delta V_{sec}} = \frac{96}{16.4} = 5.85
+\end{equation}
+
+Primary-auxiliary turns ratio:
+\begin{equation}
+    n_{aux} = \frac{\Delta V_{pri}}{\Delta V_{aux}} = \frac{96}{28.8} = 3.33
+\end{equation}
+
+\end{framed}
+
+\hfill \fbox{\qquad / 4 pt.}
+
+
+
+
+
+\subsection{Q38: Core Heat-Run Test} 
+You are tasked with performing a heat-run test using the setup used for the preceding question. The objective is to validate your design with respect to core losses. Follow these steps: 
+\begin{itemize}
+    \item Wait for the core to return to room temperature from your last test.
+    \item Take a thermal photo of the core at room temperature.
+    \item Start the excitation of the core and closely monitor the temperature closely for at least 10 minutes. Stop the test immediately if the temperature is too high and fix your design.
+    \item After thermal steady-state is reached, take another thermal photo of the core.  
+\end{itemize}
+
+Report the thermal images of the test in the box below. 
+
+\begin{framed}
+At room temperature the core measured $25.3^\circ C$ (photo not taken, refer to start photo for conduction heat-run test, performed on same day).
+    \begin{figure} [H]
+        \centering
+        \includegraphics[angle=-90,width=0.75\linewidth]{Q38.jpeg}
+        \caption{Core Heat-Run Test}
+        \label{fig:Q38}
+    \end{figure}
+\end{framed}
+
+\hfill \fbox{\qquad / 4 pt.}
+
+
+
+
+
+
+
+
+
+\subsection{Q39: Conduction Heat-Run Test} 
+You are tasked with executing a heat-run test following these steps:
+\begin{itemize}
+    \item Take a DC power supply, connect it to your primary windings, and set it up in current mode with the current limit set to your expected worst-case primary RMS current increased by at least 10\% (to account for part of the inevitable frequency effects). 
+    \item Repeat the same procedure for the secondary windings. \textbf{Make sure} that the cables you use for the connection can withstand your secondary current and are well connected to the power supply; otherwise, the cables could overheat and \textbf{burn} (use at least 1 $\mathrm{mm}^2$ cross-section for 10 A; use at least 1.5 $\mathrm{mm}^2$ cross-section for 15 A). If any current limit exceeds 9 A, contact a TA. 
+    \item Repeat the same procedure for the auxiliary windings. In this case, you can avoid increasing the RMS value since the provided one for the design is already very conservative. 
+    \item Take an initial thermal image of the transformer.
+    \item Activate the power supplies and keep monitoring your transformer closely. 
+\end{itemize}
+Provide a picture of the test-setup as well as two thermal images: one prior to the test and one after 15 minutes. 
+Indicate the maximum temperature in the answer boxes below, together with the value of the currents in the test. 
+
+\begin{framed}
+    \begin{figure} [H]
+        \centering
+        \includegraphics[angle=-90,width=0.5\linewidth]{Q39a.jpeg}
+        \caption{Conduction Heat-Run Test $\longrightarrow $ Before}
+        \label{fig:Q39a}
+    \end{figure}
+    \begin{figure} [H]
+        \centering
+        \includegraphics[angle=-90,width=0.5\linewidth]{Q39b.jpeg}
+        \caption{Conduction Heat-Run Test $\longrightarrow $ After}
+        \label{fig:Q39b}
+    \end{figure}
+\end{framed}
+
+
+\fbox{$T_{0}$= 25.6 \qquad $^{\circ}C$} \quad \fbox{$T_\mathrm{15min}$ = 38.6\qquad $^{\circ}C$} \\ \fbox{$I_\mathrm{pri,test}$ = 2.21 \qquad A ( \% margin)} \quad \fbox{$I_\mathrm{sec,test}$ = 12.30 \qquad A ( \% margin)} \quad \fbox{$I_\mathrm{aux,test}$ = 0.80\qquad A ( \% margin)} \hfill\fbox{\qquad / 3 pt.}
+
+
+
+
+
+
+
+
+
+\newpage
+\section{Inductor Design}
+
+The aim of this last section is to design and build the external inductor to integrate the obtained leakage inductance and reach the desired value for your DAB. 
+This process is also iterative; be aware that you might need to reconsider your choices. 
+The questions in this section represent a (mostly) independent iterative loop with respect to the one of the transformer (it is only influenced by the measured leakage inductance).  
+To wind your inductor, choose the same wire you used for the primary side of your transformer. 
+The core shape is a toroidal core. 
+This shapes leads to simpler design at the cost of a higher volume.   
+Be aware that it may not be possible to realize exactly the value of your choice and that \textbf{reasonable} deviations are acceptable.
+
+
+
+
+
+
+\subsection{Q40: Evaluate the External Inductance} 
+Based on the measured leakage inductance (total, referred to the primary side), calculate the external inductance $L_\mathrm{ext}$ you need to add in order to reach the desired inductance value $L$. 
+\\
+
+\begin{framed}
+From Q35, we take the magnetising inductance as $L_m = 11.85 \; \mu H$. Given that in assigment 1 we calculated the required DAB inductance as $L_{DAB} = 12.26 \; \mu H$, the required external inductance is this difference. 
+\begin{equation*}
+    L_{ext} = L_{DAB} - L_{m} \approx 0.41 \; \mu H
+\end{equation*}
+\end{framed}
+
+\fbox{$L_\mathrm{ext} = 0.41 \qquad\qquad \upmu \mathrm{H}$} \hfill\fbox{\qquad / 2 pt.}
+
+
+
+
+
+
+
+
+
+\subsection{Q41: Design of the External Inductance} 
+Choose one of the cores in the Table \ref{tab:toroids}. 
+Evaluate the integer number of turns needed to reach the value $L_s$ as close as possible to the desired $L_\mathrm{ext}$.
+\textbf{Note}: Indicate "2x" in your selected core if you need to use two cores in parallel.  
+\\
+
+\begin{framed}
+The number of turns for a given transformer core can be calculated as:
+\begin{equation*}
+    N = \sqrt{\frac{L}{A_L}}
+\end{equation*}
+Applying this calculation with the provided values for $A_L$ and the required external inductance, we find that the required number of turns is as follows for each core: T94-2: 6.917, T130-2: 6.917, T157-2: 5.358, T184-2: 4.092. \\ \\
+As T94-2 (and T130-2) are the closest to an integer number of turns ($N = 7$), we pick T94-2 as the core model, as it will most closely approximate the required external inductance. Using this core, with 7 turns, we find $L_s = 0.41 \; \mu H$.
+\end{framed}
+
+\fbox{Selected core = T94-2\qquad} \qquad \fbox{$N_\mathrm{L,s}$ = 7\qquad } \qquad \fbox{$L_\mathrm{s} = 0.41\qquad \mu H$} \hfill\fbox{\qquad / 4 pt.}
+
+\begin{table}[!h]
+\centering
+\caption{Available toroids for realizing the external inductor. }
+\label{tab:toroids}
+\begin{tabular}{clccccc}
+	\toprule
+	Ref. & Part Number  & Material & $A_\mathrm{L} \left(\mathrm{nH}/N^2\right)$   & $\mu_\mathrm{r}$ & $H_\mathrm{max}$ (A/m) & Datasheet           \\
+	\toprule
+    A & T94-2      & 2   & 8.4   & 10    & 7150  & \href{https://www.rf-microwave.com/resources/products_attachments/6128f4a31a84b.pdf}{Link}\\
+    B & T130-2      & 2 & 8.4   & 10    & 7150  & \href{https://www.rf-microwave.com/resources/products_attachments/6128f4a31a84b.pdf}{Link}\\
+    C & T157-2      & 2  & 14    & 10    & 7150  &  \href{https://datasheets.micrometals.com/T157-2-DataSheet.pdf}{Link}\\
+    D & T184-2      & 2  & 24    & 10    & 7150  &  \href{https://datasheets.micrometals.com/T184-2-DataSheet.pdf}{Link}\\
+	\bottomrule
+\end{tabular}
+\end{table}
+
+
+\subsection{Q42: Magnetic Field and Flux Density}
+Calculate the peak magnetic field $H_{\mathrm{L,peak}}$ for the inductor. 
+To avoid saturation, the magnetic field should be lower than the maximum one reported in Table~\ref{tab:toroids}. 
+
+Then, evaluate the magnetic flux value in your inductor considering your peak primary current and the number of turn you selected in Q43. 
+To limit the losses, the flux should be lower than 30 mT. 
+
+If you cannot fulfill this requirement, try to use another available core. 
+If even this last solution is not enough, you can parallel two cores. 
+Be aware that you need back to the previous question and recalculate the number of turns. 
+\\
+
+\begin{framed}
+For calculating the peak magnetic field, we use the formula below:
+\begin{equation*}
+    H = \frac{N \cdot I}{l_e}
+\end{equation*}
+Using the maximum primary side current, $I_{pri,max} = 3.53 \; A$ and the value from the datasheet, $l_e = 5.97 \; cm$, we find $H_{L,peak} = 413.58 \;A/m$. \\ \\
+To find the magnetic flux value, we use the formula:
+\begin{equation*}
+    B_{L,peak} = \mu_0 \cdot \mu_r \cdot H_{L,peak}
+\end{equation*}
+Subbing in $\mu_r = 10$, we find $B_{L,peak} = 5.197 \; mT$
+\end{framed}
+
+\fbox{$H_{\mathrm{L,peak}}$ = 413.58\qquad A/m} \qquad
+\fbox{$B_{\mathrm{L,peak}}$ = 5.20 \qquad mT} \hfill\fbox{\qquad / 3 pt.}
+
+
+
+
+
+
+
+
+
+\subsection{Q43: Winding and Measurement of the Inductor}
+Using the same wire you sel3ected for the primary of the transformer, wind the calculated number of turns on the selected core. 
+Terminate your wires using the same procedure as for your transformer. 
+Then, using the LCR meter to evaluate Ls and Rs. 
+
+\textbf{Note}: The toroidal cores are also fragile. Handle them with caution!  
+
+\textbf{Note}: Distribute your turns uniformly around the core to obtain a result closer to the one calculated analytically. 
+You can also adjust the position of your turns to tailor your inductor value to the desired one. 
+Once you find the optimal position, fix the two winding ends to the core with a small amount of glue or tape (e.g., use a glue gun). 
+\\
+Show a picture of your inductor in the answer box.
+
+\begin{framed}
+    \begin{figure} [H]
+        \centering
+        \includegraphics[width=0.75\linewidth]{Q43.jpeg}
+        \caption{Winding and measurement of the inductor}
+        \label{fig:Q43}
+    \end{figure}
+\end{framed}
+
+\fbox{$L_{s}= 0.40 \qquad \upmu \mathrm{H}$}  and \fbox{$R_{s}= 0.01\qquad \Omega$} at \fbox{$f$ = 170\qquad kHz} \hfill \fbox{\qquad / 5 pt.}
+
+
+
+
+
+
+
+\subsection{Q44: Check Copper Losses in the Inductor}
+Taking into account the primary-side RMS current and the $R_s$ you just measured, evaluate the copper losses expected in your inductor and calculate them as a percentage of the nominal output power. 
+This is the estimated efficiency drop due to the losses in your inductor. 
+
+
+\textbf{Note}: It is suggested not to allow more than 1 W for the smaller core and 2 W for the larger cores to avoid overheating. 
+If this happens, change the wire to reduce the resistance (you are eventually allowed to parallel two wires if needed). \\
+
+\begin{framed}
+    \begin{equation*}
+        P_{Cu,L} = I^2 R
+    \end{equation*}
+
+    Subbing in the maximum current on the primary side of the converter, and the measured value for $R_s$, we find $P_{Cu,L} = 0.049 \; W$. This represents $0.10 \%$ of the nominal output power, and hence the copper losses are not significant.
+\end{framed}
+
+\fbox{$P_{\mathrm{Cu},L}$ = 0.049 \qquad W} which corresponds to \fbox{ \qquad 0.10\%} of output power \hfill\fbox{\qquad / 2 pt.}
+
+
+
+
+
+\subsection{Q45: Saturation Measurement} 
+Repeat the saturation test that you previously performed on the transformer.  
+Using the power choke meter, provide the results following these steps: 
+\begin{itemize}
+    \item Keep the secondary windings open.
+    \item Connect both the Force and Sense cables to the power choke meter and to the terminals of the primary.
+    \item Once connected, cover with the provided Plexiglas box.
+    \item \textbf{DO NOT TOUCH IT until the end of the measuring process. You could get seriously injured!}
+    \item In the control software: 
+    \begin{itemize}
+        \item Set the maximum voltage to 60 V;
+        \item Set the maximum pulse duration to 200 $\upmu \mathrm{s}$ (increase it later if necessary);
+        \item Set the maximum current to \textbf{at least twice} the maximum input current rounded up to the nearest integer. 
+    \end{itemize}
+    \item Start the measurement.
+\end{itemize}
+
+
+Verify that your core is not saturating, and provide the curves of both the incremental and the secant inductance in the answer box, along with a picture of the measuring setup.
+In addition, provide a concise reason for why you believe the core is not saturating. 
+
+\begin{framed}
+    \begin{figure} [H]
+        \centering
+        \includegraphics[width=0.75\linewidth]{Q45.png}
+        \caption{Saturation measurement}
+        \label{fig:Q45}
+    \end{figure}
+
+As shown above, we were unable to obtain a saturation measurement for our inductor. Initially, we believed this to be due to poor connection because of using Litz wire, however, even when using the M3 the result was the same. The inductance value is likely too low to be measured with the equipment.
+\end{framed}
+\hfill\fbox{\qquad / 4 pt.}
+
+\end{document}

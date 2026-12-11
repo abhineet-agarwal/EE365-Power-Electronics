@@ -1,0 +1,115 @@
+(footprint "L_Toroid_T94-2_7T-2"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "Micrometals T94-2 toroid 7 turns L1 Litz OD24.1 ID14.5 H9mm")
+	(tags "inductor toroid T94-2 Micrometals")
+	(property "Reference" "L**"
+		(at 0 -15 0)
+		(layer "F.SilkS")
+		(uuid "56632beb-5aaa-4326-a24d-d1897fd439d1")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "T94-2 7T"
+		(at 0 15 0)
+		(layer "F.Fab")
+		(uuid "c8759bab-2f45-4d67-a8dd-f89c5cb6d85c")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "87b88713-84fa-47c2-8d15-894c07a8fe1c")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "83bf70ef-e404-45c9-99e3-0ec81f84e369")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(attr through_hole)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_circle
+		(center 0 0)
+		(end 12.05 0)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.SilkS")
+		(uuid "51539f51-825e-435c-aada-99a37a5c1099")
+	)
+	(fp_rect
+		(start -18 -13)
+		(end 18 13)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "955307fd-871c-429c-a539-df2114498a76")
+	)
+	(fp_circle
+		(center 0 0)
+		(end 7.25 0)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "ee4a76cd-4041-4fef-861a-87e828db67ed")
+	)
+	(fp_circle
+		(center 0 0)
+		(end 12.05 0)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "f479692d-5fb8-44a7-9f66-ff6aa7f1c8fc")
+	)
+	(pad "1" thru_hole rect
+		(at -16 0)
+		(size 3.5 3.5)
+		(drill 2)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "f0d34ea3-9778-40b9-bb55-7ffc5319a54d")
+	)
+	(pad "2" thru_hole circle
+		(at 16 0)
+		(size 3.5 3.5)
+		(drill 2)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "df218bf0-073a-40ed-be98-fb81c8c1e8ee")
+	)
+	(embedded_fonts no)
+)

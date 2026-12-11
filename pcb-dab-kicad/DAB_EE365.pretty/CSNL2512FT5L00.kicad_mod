@@ -1,0 +1,181 @@
+(footprint "CSNL2512FT5L00"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(property "Reference" "REF**"
+		(at 5.927598 1.941745 0)
+		(unlocked yes)
+		(layer "F.SilkS")
+		(uuid "c61933f9-65cc-41ba-9f45-14278dcee851")
+		(effects
+			(font
+				(size 1.524 1.524)
+				(thickness 0.254)
+			)
+		)
+	)
+	(property "Value" "Put Value Here!"
+		(at -6.289802 8.16273 0)
+		(unlocked yes)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "3557d742-e12f-43ab-b4b2-ac20a6f0844e")
+		(effects
+			(font
+				(size 1.524 1.524)
+				(thickness 0.254)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 90)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "c5998632-6e9f-40fb-98aa-cccf5b91d9f3")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 90)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "303cae9c-1eab-4a68-be0c-410cc97cc489")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(sheetname "DAB_Schematic")
+	(sheetfile "DAB_Schematic.kicad_sch")
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_line
+		(start -0.3 -1.59)
+		(end 0.6 -1.59)
+		(stroke
+			(width 0.2)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "b39226e3-84b6-474d-8614-793a1e401cb4")
+	)
+	(fp_line
+		(start -0.3 1.59)
+		(end 0.6 1.59)
+		(stroke
+			(width 0.2)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "db682bb7-d0b5-4ec5-a71d-5538c182f78c")
+	)
+	(fp_line
+		(start -3.175 -1.59)
+		(end -3.175 1.59)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "User.13")
+		(uuid "83060742-8531-44bf-828b-5f9e7db0ddef")
+	)
+	(fp_line
+		(start -3.175 -1.59)
+		(end 3.175 -1.59)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "User.13")
+		(uuid "b72c97b8-d56a-491e-be70-ec34dc051f1f")
+	)
+	(fp_line
+		(start -3.175 1.59)
+		(end 3.175 1.59)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "User.13")
+		(uuid "622bb65e-a86e-4c1c-9cb3-e5e2fdce70e0")
+	)
+	(fp_line
+		(start 3.175 -1.59)
+		(end 3.175 1.59)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "User.13")
+		(uuid "7db9d473-e4ee-4ffe-98ff-10b1453d0af9")
+	)
+	(fp_line
+		(start -4.4 -2.7)
+		(end -4.4 2.7)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "User.15")
+		(uuid "16bc6074-bbc8-4dfd-b362-342c386036f5")
+	)
+	(fp_line
+		(start -4.4 -2.7)
+		(end 4.4 -2.7)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "User.15")
+		(uuid "3bb0c1fd-3450-4441-99fe-e8c207a63122")
+	)
+	(fp_line
+		(start -4.4 2.7)
+		(end 4.4 2.7)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "User.15")
+		(uuid "fa1a00a1-4834-4bfb-b1ae-704237cdf4de")
+	)
+	(fp_line
+		(start 4.4 -2.7)
+		(end 4.4 2.7)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "User.15")
+		(uuid "91369414-80ff-4f68-bc36-917b2c590db9")
+	)
+	(pad "1" smd rect
+		(at -2.21 0 180)
+		(size 3.4 2.38)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "b847fb24-a07e-4981-a86d-c7dfb25d9458")
+	)
+	(pad "2" smd rect
+		(at 2.21 0 180)
+		(size 3.4 2.38)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "ff55d396-36dd-4626-b77c-f5d25d044745")
+	)
+	(embedded_fonts no)
+	(embedded_files)
+	(model "kicad-embed://CSNL2512FT5L00.stp"
+		(offset
+			(xyz -3.16 1.58 0.01)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz -90 -0 0)
+		)
+	)
+)

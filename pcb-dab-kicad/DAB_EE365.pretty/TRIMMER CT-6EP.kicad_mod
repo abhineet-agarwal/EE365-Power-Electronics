@@ -1,0 +1,164 @@
+(footprint "TRIMMER CT-6EP"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(property "Reference" "REF**"
+		(at 0.30389 -5.108898 0)
+		(unlocked yes)
+		(layer "F.SilkS")
+		(uuid "84c6d8e5-d065-43cb-9d56-4b1434338e7b")
+		(effects
+			(font
+				(size 1.524 1.524)
+				(thickness 0.254)
+			)
+		)
+	)
+	(property "Value" "Variable Resistor"
+		(at 8.9496 5.197602 0)
+		(unlocked yes)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "57fa84e5-51ed-47dc-9b19-7433aa4e00af")
+		(effects
+			(font
+				(size 1.524 1.524)
+				(thickness 0.254)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "8a827ed7-210d-4894-b2ad-c10b1ebe1255")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "a779b86b-9e7a-441d-ae5a-9c521f8854d6")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(sheetname "DAB_Schematic")
+	(sheetfile "DAB_Schematic.kicad_sch")
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_line
+		(start -3.5 -3.5)
+		(end 3.5 -3.5)
+		(stroke
+			(width 0.254)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "6efd0d47-57aa-429f-be6a-918e3e852b25")
+	)
+	(fp_line
+		(start -3.5 3.5)
+		(end -3.5 -3.5)
+		(stroke
+			(width 0.254)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "c67a5fcc-dbdb-4f41-bd31-de4f62fca62d")
+	)
+	(fp_line
+		(start -3.5 3.5)
+		(end 3.5 3.5)
+		(stroke
+			(width 0.254)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "85517dac-2af4-4771-9476-851a08e32f36")
+	)
+	(fp_line
+		(start 3.5 3.5)
+		(end 3.5 -3.5)
+		(stroke
+			(width 0.254)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "268f1c03-a5eb-496c-8446-0f9dbef46228")
+	)
+	(fp_line
+		(start -3.5 -3.5)
+		(end 3.5 -3.5)
+		(stroke
+			(width 0.254)
+			(type solid)
+		)
+		(layer "User.13")
+		(uuid "39a88e27-5aae-43d3-bdd8-867fede8d592")
+	)
+	(fp_line
+		(start -3.5 3.5)
+		(end -3.5 -3.5)
+		(stroke
+			(width 0.254)
+			(type solid)
+		)
+		(layer "User.13")
+		(uuid "db4f9c9a-1757-45ab-9880-aee815e1ebcf")
+	)
+	(fp_line
+		(start -3.5 3.5)
+		(end 3.5 3.5)
+		(stroke
+			(width 0.254)
+			(type solid)
+		)
+		(layer "User.13")
+		(uuid "1da08036-56db-4cde-bc80-da7a10227ea0")
+	)
+	(fp_line
+		(start 3.5 3.5)
+		(end 3.5 -3.5)
+		(stroke
+			(width 0.254)
+			(type solid)
+		)
+		(layer "User.13")
+		(uuid "b711e0ab-790d-4b58-85bb-1c86e90e3bd3")
+	)
+	(pad "1" thru_hole circle
+		(at -2.5 0)
+		(size 1.15 1.15)
+		(drill 0.65)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(thermal_bridge_angle 90)
+		(uuid "61821e7d-39aa-4fe8-a93c-4abd5ed21859")
+	)
+	(pad "2" thru_hole circle
+		(at 0 -2.5)
+		(size 1.15 1.15)
+		(drill 0.65)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(thermal_bridge_angle 90)
+		(uuid "2fb2fb08-9851-47a8-9203-15be4304b346")
+	)
+	(pad "3" thru_hole circle
+		(at 2.5 0)
+		(size 1.15 1.15)
+		(drill 0.65)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(thermal_bridge_angle 90)
+		(uuid "3cd2a213-006f-4e52-9fec-3995d0f36a47")
+	)
+	(embedded_fonts no)
+)

@@ -1,0 +1,1027 @@
+\documentclass{PELsmallreport}
+
+\usepackage{svg}
+\usepackage[normalem]{ulem}
+\graphicspath{{gfx/}{figures/}}
+
+\setAuthorOne{{Charles Bishop 423149}}
+\setAuthorTwo{{Abhineet Agarwal 421916}}
+
+\begin{document}
+\maketitle
+
+\tableofcontents
+\vfill
+
+\clearpage
+\section{DAB Converter Sizing}
+
+The first part of the project deals with the basic design calculations and sizing the main elements of a DC-DC DAB converter, according to the given converter specifications and design requirements. \textbf{Fill out} Table \ref{Tab:Specs} with the parameters assigned to your group, and do not forget to add your names in the report's header. Regarding the results of analytical calculations, please provide them rounded to two digits after the decimal point in the units provided in the solution box. Use the framed boxes below each question to insert your answers and explanations. Keep them concise.
+
+\begin{table}[H]
+\caption{Design parameters and requirements for the DAB converter.}
+\centering
+\label{Tab:Specs}
+\begin{tabular}{|l|l|l|}
+  \hline
+  \textbf{Property} & \textbf{Value} & \textbf{Unit} \\
+  \hline
+  $P_{out,nom}$ & 50 & \si{\watt} \\ \hline
+  $U_{in,nom}$ & 50 & \si{\volt} \\ \hline
+  $U_{in,min}$ & 30  & \si{\volt} \\ \hline
+  $U_{in,max}$ & 60 & \si{\volt} \\ \hline  
+  $U_{out}$ &  9& \si{\volt} \\ \hline
+  $\Delta U_{out,pp,rel}$ & 2 & \% \\ \hline
+  $f_{sw}$ & 170& \si{\kilo\hertz} \\ \hline
+\end{tabular}
+\end{table}
+
+\subsection{Q1: Transformer Turn Ratio} 
+    The best value of the turn ratio of ransformer $n$ is $\frac{V_{pri}}{V_{sec}}$
+    
+    Design the transformer turns ratio to ensure that you can obtain the desired output voltage when working at $V_{in, nom}$.
+    
+    \begin{framed}
+     With ideal voltage matching at $V_{in,nom}$:
+      \[
+        n = \frac{U_{in,nom}}{U_{out}} = \frac{50}{9} = 5.56
+      \]
+
+    \end{framed}
+    
+    \fbox{$n = 5.56 $ \qquad\qquad} \quad 
+    \hfill\fbox{\qquad / 2 pt.}
+
+\subsection{Q2: Inductor $L$}
+    \textbf{NOTE}: You may have to iterate between Q2 and Q3 in case of the $L$ value doesn't satisfy the converter requirements.\\
+
+    The power transfer relation of the DAB converter is given by Equation \ref{eq:P_DAB}
+\begin{equation}
+    P = \frac{n V_{pri} V_{sec}\phi ( \pi-|\phi| ) }{2\pi^2f_{sw}L}
+    \label{eq:P_DAB}
+\end{equation}
+    where $n$ is the transformer turn ratio, $V_{pri}$ is the primary side voltage, $V_{sec}$ is the secondary side voltage, $\phi$ is the phase shift in radians, $f_{sw}$ is the switching frequency, and $L$ is the relevant DAB inductance.
+
+    Adding significant safety margin above the nominal power, the maximum power is designed to be \textbf{thrice} the rated power. Please indicate at which $\phi_{Pmax}$ the maximum power transfer occurs, and then calculate the corresponding inductance $L$ for an operation at nominal input and output voltages.
+
+    \begin{framed}
+      The power in Equation~\ref{eq:P_DAB} is maximised with respect to $\phi$ by differentiating and setting to zero:
+      \[
+        \frac{dP}{d\phi} \propto \pi - 2|\phi| = 0 \implies \phi_{Pmax} = \frac{\pi}{2}
+      \]
+      The maximum design power is $P_{max} = 3 \times P_{nom} = 150$~W. Rearranging Equation~\ref{eq:P_DAB} for $L$ and evaluating at $\phi = \pi/2$, $V_{pri} = U_{in,nom} = 50$~V, $V_{sec} = U_{out} = 9$~V:
+      \[
+        L = \frac{n\, U_{in,nom}\, U_{out}\,\phi_{Pmax}\,(\pi - \phi_{Pmax})}{2\pi^2 f_{sw} P_{max}}
+          = \frac{5.56 \times 50 \times 9 \times \frac{\pi}{2} \times \frac{\pi}{2}}{2\pi^2 \times 170\times10^3 \times 150}
+          = 12.26\ \si{\micro\henry}
+      \]
+    \end{framed}
+    
+    \fbox{$\phi_{Pmax} = \frac{\pi}{2} $\qquad\qquad \si{\radian} } \qquad \fbox{$L = 12.26e-6$\qquad\qquad \si{\henry}  } \quad
+    \hfill\fbox{\qquad / 4 pt.} 
+
+\subsection{Q3: Verify L with Minimal Input Voltage}
+
+The DAB converter must be able to deliver nominal power for its entire range of operation, here, namely, for all input voltages.\\
+
+Using Equation \ref{eq:P_DAB}, draw a curve of the relationship between the input voltages and the maximum transferred power.\\
+
+\textbf{NOTE}: The input voltage varies between \SI{30}{\volt} and \SI{60}{\volt}, resulting in different maximum powers.\\
+
+Now, check the maximum output power curve. 
+When the input voltage is at its minimum value, can the converter still output its rated power? 
+If not, re-size the inductor $L$ for higher transfer power, and derive a final value of $L$. 
+     
+    \begin{framed}
+        \vspace{0.5em}
+        The maximum power at a given $V_{pri}$ is obtained by substituting $\phi = \pi/2$ into Eq.~\ref{eq:P_DAB}:
+        \[
+          P_{max}(V_{pri}) = \frac{n\,V_{pri}\,U_{out}\,(\pi/2)(\pi/2)}{2\pi^2 f_{sw} L}
+        \]
+        Sweeping $V_{pri}$ from \SI{30}{V} to \SI{60}{V} yields the curve below. At the minimum input voltage:
+        \[
+          P_{max}(30\ \text{V}) = \frac{5.56 \times 30 \times 9 \times (\pi/2)^2}{2\pi^2 \times 170\times10^3 \times 12.26\times10^{-6}} \approx 73.6\ \si{\watt} > 50\ \si{\watt}
+        \]
+        Since $P_{max}(U_{in,min}) > P_{nom}$, the converter can deliver rated power across the full input voltage range and no re-sizing of $L$ is required.
+        \begin{center}\captionsetup{type=figure}
+            \includegraphics[width=0.6\textwidth]{Q3.png}
+            \captionof{figure}{The relationship between the maximum power and the input voltage.}
+            \label{fig:Pmax-vin}
+        \end{center}
+    \end{framed}
+
+    \fbox{$L\ = 12.26e-6$ \qquad\qquad \si{\henry} }  \quad
+    \hfill\fbox{\qquad / 4 pt.}
+
+\subsection{Q4: Range of the Phase Shift, $\phi$}
+
+Calculate the phase shift by Equation \ref{eq:P_DAB}. When you have minimum, maximum, and nominal input voltages, what are the corresponding phase shifts $\phi_{Vmin}$, $\phi_{Vmax}$, and $\phi_{Vnom}$ to achieve nominal power?
+
+    \begin{framed}
+        Rearranging Eq.~\ref{eq:P_DAB} to solve for $\phi$:
+        \[
+          \phi^2 - \pi\phi + c = 0, \qquad c = \frac{2\pi^2 f_{sw} L P_{nom}}{n\,V_{pri}\,U_{out}}
+        \]
+        \[
+          \phi = \frac{\pi - \sqrt{\pi^2 - 4c}}{2}
+        \]
+        Evaluating for each operating point with $P_{nom} = 50$~W, $n = 5.56$, $L = 12.26\,\mu$H:
+
+        \begin{center}
+        \begin{tabular}{lll}
+          \hline
+          $V_{pri}$ & $c$ & $\phi$ \\
+          \hline
+          $U_{in,min} = 30$~V & $0.848$ & $0.52$~rad \\
+          $U_{in,nom} = 50$~V & $0.509$ & $0.29$~rad \\
+          $U_{in,max} = 60$~V & $0.424$ & $0.24$~rad \\
+          \hline
+        \end{tabular}
+        \end{center}
+    
+    \end{framed}
+            
+    \fbox{$\phi_{Vmin} = 0.52$ \qquad\qquad \si{\radian} }  \quad \fbox{$\phi_{Vmax} = 0.24 $ \qquad\qquad \si{\radian} } \quad \fbox{$\phi_{Vnom} = 0.29$ \qquad\qquad \si{\radian} }
+    \hfill\fbox{\qquad / 3 pt.}  
+
+\subsection{Q5: Output Capacitance, $C_{out}$}
+\label{sec:Q5}
+\textbf{NOTE}: Take into account the worst operating condition. Calculate with the following steps:\\
+
+\begin{enumerate}
+        \item Calculate the output DC current $I_{out}$ at nominal power
+        \item Calculate currents $I_1$ and $I_2$ as defined in the course's slides at the nominal power and lowest input voltage
+        \item Draw and plot the current waveform of the inductor $i_L$ for one period
+        \item Draw and plot the current waveform of the output current of secondary side full bridge $i_{FB,out}$ for one period
+        \item Draw and plot the current waveform $\Delta i = i_{FB,out} - I_{out}$ for one period
+        \item Based on this curve, calculate the ripple charge of the output capacitor $\Delta Q$ (i.e., the charge that causes the output voltage ripple)
+        \item Calculate $C_{out}$
+    \end{enumerate}
+
+    \begin{framed}
+        \textbf{Step 1 -- DC output current:}
+        \[
+          I_{out} = \frac{P_{nom}}{U_{out}} = \frac{50}{9} = 5.56\ \si{\ampere}
+        \]
+
+        \textbf{Step 2 -- Inductor current boundaries $I_1$, $I_2$ at $U_{in,min} = 30$~V, $\phi = 0.52$~rad:}
+        \[
+          d = \frac{n\,U_{out}}{U_{in,min}} = \frac{5.56 \times 9}{30} = 1.667, \qquad
+          I_{base} = \frac{U_{in,min}}{2\pi f_{sw} L} = \frac{30}{2\pi \times 170\times10^3 \times 12.26\times10^{-6}} = 2.29\ \si{\ampere}
+        \]
+        \[
+          I_1 = \tfrac{1}{2}\bigl[2\phi - (1-d)\pi\bigr] I_{base}
+              = \tfrac{1}{2}\bigl[1.04 + 2.09\bigr]\times 2.29 = 3.60\ \si{\ampere}
+        \]
+        \[
+          I_2 = \tfrac{1}{2}\bigl[2d\phi + (1-d)\pi\bigr] I_{base}
+              = \tfrac{1}{2}\bigl[1.73 - 2.09\bigr]\times 2.29 = -0.40\ \si{\ampere}
+        \]
+
+        \textbf{Steps 3--5 -- Waveforms:} The inductor current $i_L$ is piecewise-linear over one period $T = 1/f_{sw}$. During $[0,\,\phi/\omega]$ the slope is $(U_{in,min}+nU_{out})/L$ (both bridges apply the same polarity); during $[\phi/\omega,\,T/2]$ the slope is $(U_{in,min}-nU_{out})/L$. The second half-period is the negative mirror. The secondary full-bridge output current is $i_{FB,out} = n\,i_L$ (referred to the secondary). The ripple current $\Delta i = i_{FB,out} - I_{out}$ oscillates around zero.
+
+            \begin{center}\captionsetup{type=figure}
+                \includegraphics[width=0.8\textwidth]{Q5c.png}
+                \captionof{figure}{Inductor Current, $i_L$}
+                \label{fig:Q5c}
+            \end{center}
+
+            \begin{center}\captionsetup{type=figure}
+                \includegraphics[width=0.8\textwidth]{Q5d.png}
+                \captionof{figure}{Output Current of Secondary Side of the Full Bridge, $i_{FB,out}$}
+                \label{fig:Q5d}
+            \end{center}
+
+            \begin{center}\captionsetup{type=figure}
+                \includegraphics[width=0.8\textwidth]{Q5e.png}
+                \captionof{figure}{Deviation of the secondary bridge output current from the DC output, $\Delta i$}
+                \label{fig:Q5e}
+            \end{center}
+
+        \textbf{Steps 6--7 -- Ripple charge and capacitance:}
+        \[
+          \Delta Q = \int_0^T \Delta i\, dt = \int_0^T (i_{FB,out} - I_{out})\, dt = -3.28\times10^{-5}\ \si{\coulomb}
+        \]
+        \[
+          C_{out} = \frac{|\Delta Q|}{\Delta U_{out,pp}} = \frac{|\Delta Q|}{\Delta U_{out,pp,rel}\times U_{out}}
+                  = \frac{3.28\times10^{-5}}{0.02 \times 9} = 1.82\times10^{-4}\ \si{\farad}
+        \]
+        
+    \end{framed}
+            
+    \fbox{$I_{out} =  $ 5.56 \qquad\qquad \si{\ampere} }  \quad \fbox{$I_1 = 3.60$ \qquad \qquad \si{\ampere} }  \quad \fbox{$I_2 = -0.40$ \qquad\qquad \si{\ampere} }  \quad \fbox{$\Delta Q = -3.28e-5$ \qquad\qquad \si{\coulomb} }  \quad \fbox{$C_{out} = 1.82e-4 $ \qquad\qquad \si{\farad}}
+    \hfill\fbox{\qquad / 10 pt.}  
+
+\subsection{Q6: PLECS Validation for the Output Voltage Ripple}
+
+Using the provided PLECS model \verb|Q6.plecs|, enter your DAB converter parameters. Verify that the output voltage ripple meets the requirements during the operation with the minimum input voltage. Please show the following waveforms:
+
+\vspace{0.4em}
+\begin{enumerate}[label=\alph*)]
+    \item Current of the inductor $i_{L}$
+    \item Output current of the secondary side full bridge $i_{FB,out}$
+    \item Output voltage $v_{out}$
+\end{enumerate}
+\vspace{0.4em}
+
+\textbf{NOTE}: Please show only three switching periods after the signals reach steady state.\\
+
+Also, write down your output voltage peak-to-peak ripple.
+
+\begin{framed}
+The PLECS simulation was run with $L = 12.26\,\mu$H, $C_{out} = 182\,\mu$F, $n = 5.56$, $f_{sw} = 170$~kHz, and $\phi = 0.52$~rad at $U_{in,min} = 30$~V. The inductor current waveform shows the expected piecewise-linear shape with peaks at $\pm I_1$ and transitions at $\pm I_2$, consistent with the analytical model in Q5. The measured ripple of 0.025~V equals to $0.28\%$, within the 2\% specification.
+
+    \begin{center}\captionsetup{type=figure}
+    \includegraphics[width=0.8\textwidth]{Q7.png}
+    \captionof{figure}{Inductor Current, Output Current and Output Voltage Over Three Switching Periods}
+    \label{fig:Q7}
+    \end{center}
+\end{framed}
+
+\fbox{$V_{out,ripple}$\ = 0.025\qquad\qquad \si{\volt}} \quad
+    \hfill\fbox{\qquad / 2 pt.}
+
+\subsection{Q7: Current of the Output capacitor, $i_{Cout}$}
+
+Using the simulation from Q6, obtain and present the waveform of the output capacitor's current $i_{Cout}$. Obtain the RMS value $I_{Cout,RMS}$ using PLECS built in calculation blocks.
+
+    \begin{framed}
+        The output capacitor current is $i_{C_{out}} = i_{FB,out} - I_{out}$. 
+    \end{framed}
+            
+    \fbox{$I_{Cout,RMS} =$ 9.73\qquad\qquad A}
+    \hfill\fbox{\qquad / 2 pt.}  
+
+\subsection{Q8: DC Blocking Capacitor, $C_{DCblock}$}
+
+DC Blocking capacitors are introduced in the power stage to avoid saturation of the transformer due to dead-time impact or unbalanced currents, especially during start-up and load transients. The DC capacitor should not affect the switch node voltage in a significant manner. A good starting value can be determined using provided equation.
+
+\begin{equation}
+    C_{DCblock,min} = \frac{100}{4 \times \pi^2 \times f_{sw}^2 \times L}
+\end{equation}
+   
+    \begin{framed}
+        Substituting $f_{sw} = 170\times10^3$~Hz and $L = 12.26\times10^{-6}$~H:
+        \[
+          C_{DCblock,min} = \frac{100}{4\pi^2 \times (170\times10^3)^2 \times 12.26\times10^{-6}}
+                          = \frac{100}{4\pi^2 \times 2.89\times10^{10} \times 12.26\times10^{-6}}
+                          = 7.15\ \si{\micro\farad}
+        \]
+        
+    \end{framed}
+        
+    \fbox{$C_{DCBlock,min}$\ = 7.15e-6 F\qquad\qquad} \quad
+    \hfill\fbox{\qquad / 2 pt.}
+
+\subsection{Q9.1: Input Capacitance defined by voltage ripple, $C_{in, ripple}$}
+
+Consider 2 \% of voltage ripple tolerance, similar with the calculation in Q5. Calculate the DC input current $I_{in}$ and the current which goes to the primary side H-bridge stage $i_{FB,pri}$. The difference of these currents causes the voltage ripple on the capacitance $C_{in, ripple}$.\\
+
+     \begin{framed}
+        The DC input current at nominal power:
+        \[
+          I_{in} = \frac{P_{nom}}{U_{in,nom}} = \frac{50}{50} = 1.00\ \si{\ampere}
+        \]
+        The primary H-bridge input current $i_{FB,pri}$ equals $i_L$ during $[0,\,T/2]$ and $-i_L$ reflected back during $[T/2,\,T]$. The ripple charge on the input capacitor is:
+        \[
+          \Delta Q_{in} = \int_0^T \bigl(I_{in} - i_{FB,pri}\bigr)\,dt
+        \]
+        This integral is evaluated numerically over the piecewise-linear $i_{FB,pri}$ waveform at nominal operating conditions ($V_{pri} = U_{in,nom}$, $\phi = \phi_{Vnom} = 0.29$~rad). The required capacitance for a 2\% input ripple:
+        \[
+          C_{in,ripple} = \frac{|\Delta Q_{in}|}{\Delta U_{in,pp}} = \frac{|\Delta Q_{in}|}{0.02 \times U_{in,nom}}
+                        = \frac{5.90\times10^{-7}}{1.00} = 5.90\ \si{\micro\farad}
+        \]
+    \end{framed}
+            
+    \fbox{$C_{in, ripple} = 5.90e-6 $ \qquad\qquad }  \quad
+    \hfill\fbox{\qquad /2 pt.}  
+
+\subsection{Q9.2: Input capacitance defined by hold-up time, $C_{in, hold up}$}
+In some applications, there may be an AC-DC converter that provides the input voltage to the DAB converter. In case that there is an grid outage (loss of AC supply), there needs to be sufficient installed energy in the capacitance between AC-DC and DC-DC DAB converter, allowing for uninterrupted operation and power delivery to the load at DAB output. This requirement is usually referred to as hold-up time. While in your project, we do not have AC-DC stage before DAB, we can still consider this scenario and calculate required energy or capacitance. \\
+
+Calculate the minimum required capacitance so that, in case of a half-cycle grid's interruption (\SI{10}{\milli\second}), the DAB output voltage remains within the limits, while the converter outputs its rated power. Consider the scenario where the input voltage is allowed to drop from the rated value to the minimum value during \SI{10}{\milli\second}, while the converter delivers rated power to the load.
+\\
+     \begin{framed}
+        The energy stored in $C_{in}$ must supply $P_{nom}$ for the hold-up duration $t_{hu} = 10$~ms while the bus voltage drops from $U_{in,nom}$ to $U_{in,min}$:
+        \[
+          \Delta E = P_{nom} \times t_{hu} = 50 \times 10\times10^{-3} = 0.5\ \si{\joule}
+        \]
+        Equating to the energy released by the capacitor between the two voltage levels:
+        \[
+          \Delta E = \tfrac{1}{2} C_{in,holdup}\bigl(U_{in,nom}^2 - U_{in,min}^2\bigr)
+        \]
+        \[
+          C_{in,holdup} = \frac{2\,\Delta E}{U_{in,nom}^2 - U_{in,min}^2}
+                        = \frac{2 \times 0.5}{50^2 - 30^2}
+                        = \frac{1.0}{1600} = 6.25\times10^{-4}\ \si{\farad}
+        \]
+        
+    \end{framed}
+            
+    \fbox{$C_{in,holdup} =6.25e-4$ F\qquad\qquad }  \quad
+    \hfill\fbox{\qquad /2 pt.}  
+
+\subsection{Q10: Discharge Resistance}
+A discharge resistance is connected in parallel to the input capacitor to completely discharge the input capacitance when the converter is turned off. This is a safety feature, which prevents the risk of electrical shock to the body of curios humans, interested to hold your DAB converter in their hands.\\
+
+Determine the required resistance $R_{discharge}$ to completely discharge the input capacitance from 100\% to 5\% of the rated voltage in less than 1 minute. \\
+
+Presence of this resistor will cause a constant power loss in operation and impact your DAB efficiency. Calculate the power loss $P_{loss,Rdischarge}$ of this resistor when working with maximum input voltage. \\
+
+     \begin{framed}
+        The capacitor discharges as $v(t) = V_0\,e^{-t/RC}$. Setting $v(t_{dis}) = 0.05\,V_0$ and $t_{dis} = 60$~s:
+        \[
+          0.05 = e^{-60 / (R_{discharge}\, C_{in})}
+          \implies R_{discharge} = \frac{-60}{C_{in}\,\ln(0.05)}
+                                 = \frac{60}{6.25\times10^{-4} \times 2.996}
+                                 = 32.05\ \si{\kilo\ohm}
+        \]
+        The worst-case power dissipation occurs at maximum input voltage ($U_{in,max} = 60$~V):
+        \[
+          P_{loss,R_{discharge}} = \frac{U_{in,max}^2}{R_{discharge}}
+                                 = \frac{60^2}{32.05\times10^3}
+                                 = 0.112\ \si{\watt}
+        \]
+    \end{framed}
+            
+    \fbox{$R_{discharge} = 32.05 k\Omega$ \qquad\qquad }   \quad \fbox{$P_{loss,Rdischarge} =0.112$ W\qquad\qquad}
+    \hfill\fbox{\qquad /4 pt.}  \
+
+\subsection{Q11: \textsc{Plecs} Validation for Maximum and Minimum Input Voltage} 
+Now that you have determined the values of all relevant components, enter your parameters into the provided PLECS model \verb|Q11.plecs| of the DAB converter. Verify the results for the maximum input voltage. For this purpose, include the following waveforms:
+\vspace{0.4em}
+\begin{enumerate}[label=\alph*)]
+    \item Transformer primary and secondary side voltage
+    \item Voltage and current across the inductor $L$
+    \item Voltage across the DC blocking capacitor $C_{DCblock}$
+    \item Current of the output capacitor $C_{out}$
+    \item Output voltage and output current
+\end{enumerate}
+\vspace{0.4em}
+
+\begin{framed}
+The PLECS model was run with $n = 5.56$, $L = 12.26\,\mu$H, $C_{out} = 182\,\mu$F, $C_{DCblock} = 7.15\,\mu$F, $C_{in} = 625\,\mu$F, $R_{discharge} = 32.05\,\text{k}\Omega$, and $f_{sw} = 170$~kHz. Phase shifts were set to $\phi_{Vmin} = 0.52$~rad and $\phi_{Vmax} = 0.24$~rad for the respective simulations. The transformer primary voltage is a square wave at $\pm V_{in}$; the secondary voltage is a square wave at $\pm V_{out}/n$ shifted by $\phi$. The inductor voltage is the difference of these two square waves. The DC blocking capacitor carries a small DC offset that appears as a slowly-varying voltage superimposed on the switch-node waveform. The output voltage is steady at $U_{out} = 9$~V with the small ripple verified in Q6.
+
+\begin{center}\captionsetup{type=figure}
+    \includegraphics[width=0.8\textwidth]{Q11a.png}
+    \captionof{figure}{Voltage and current waveforms of interest with minimum input voltage.}
+    \label{fig:Q11min}
+\end{center}
+
+\begin{center}\captionsetup{type=figure}
+    \includegraphics[width=0.8\textwidth]{Q11b.png}
+    \captionof{figure}{Voltage and current waveforms of interest with maximum input voltage.}
+    \label{fig:Q11max}
+\end{center}
+
+\end{framed}
+
+\hfill\fbox{\qquad / 5 pt.}
+
+\clearpage
+
+\subsection{Q12: \textsc{Plecs} validation for $\frac{1}{4}$ of the nominal power} 
+In Q11, you validated your converter design when the input voltage is at its maximum and minimum. 
+In addition to these operating points, your DAB converter must be able to regulate the output voltage within the specific voltage and power ranges. To validate that, analyze the simulation results for the minimum input voltage at $1/4$ of the nominal power. You have to re-calculate  the phase shift $\phi_{\frac{1}{4}}$ by Equation\ref{eq:P_DAB}. Please update these values in the PLECS simulation files.
+
+Then show the following waveforms:
+\vspace{0.4em}
+\begin{enumerate}[label=\alph*)]
+    \item Transformer primary and secondary side voltage
+    \item Voltage and current across the inductor $L$
+    \item Voltage across the DC blocking capacitor $C_{DCblock}$
+    \item Current of the output capacitor $C_{out}$
+    \item Output voltage and output current
+    \item Voltage and gate signal of one MOSFET
+\end{enumerate}
+\vspace{0.6em}
+Comment briefly on your observations on the graphs: What is the voltage across the selected MOSFET? Is ZVS still achieved?
+
+
+\begin{framed}
+The phase shift for $P = P_{nom}/4 = 12.5$~W at $U_{in,min} = 30$~V is re-calculated using the same quadratic formula used in Q4:
+\[
+  c = \frac{2\pi^2 f_{sw} L \times 12.5}{n \times 30 \times 9} = 0.212, \qquad
+  \phi_{1/4} = \frac{\pi - \sqrt{\pi^2 - 4 \times 0.212}}{2} = 0.11\ \text{rad}
+\]
+
+\begin{center}\captionsetup{type=figure}
+    \includegraphics[width=0.8\textwidth]{Q12a.png}
+    \captionof{figure}{Voltage and current waveforms of interest.}
+    \label{fig:Q12a}
+\end{center}
+The first figure shows the output voltage and current for the DAB at 1/4 nominal power. Importantly, output voltage is maintained around $9V$ which satisfies design requirements. Output current is $\sim1.4A$, which is approximately a quarter of the output current at nominal power, $5.56A$, which is to be expected as this simulation is running at a quarter of the nominal power.
+
+\begin{center}\captionsetup{type=figure}
+    \includegraphics[width=0.8\textwidth]{Q12b.png}
+    \captionof{figure}{Voltage and Gate Signal Across One MOSFET.}
+    \label{fig:Q12b}
+\end{center}
+The second figure shows the voltage and gate signal of one MOSFET, $V_{DS}$ and $V_G$ respectively. The voltage across the MOSFET in $30V$. Significantly, the two signal are perfectly out of phase, i.e. the MOSFET turns on when the voltage across it is zero. Hence, ZVS is still achieved. 
+
+
+\end{framed}
+
+\fbox{$\phi_{\frac{1}{4}} = 0.11$ \qquad\qquad }
+\hfill\fbox{\qquad / 5 pt.}
+
+\newpage
+
+\section{Selection of Semiconductors}
+
+The second part of this report focuses on the selection of semiconductor devices for your design. You will have to derive equations for your design, eventually leading to the selection of proper semiconductors that you will use in your design. As in the first set of questions, provide numeric answers with a precision of two digits after the decimal point in the provided unit.
+
+\phantomsection
+\subsection{Q13: Primary Side Semiconductor Stresses} 
+To select an appropriate MOSFET for your design, you need to determine the maximum voltage and current stress that it has to handle in your circuit under the worst-case operating conditions. For this purpose, provide:
+\vspace{0.4em}
+\begin{enumerate}[label=\alph*)]
+    \item The maximum voltage across the primary-side MOSFET $U_{Q,pri,max}$;
+    \item The maximum current flowing through the primary side MOSFET  $I_{Q,pri,max}$.
+\end{enumerate} 
+
+\vspace{1em}
+Parasitic effects cause voltage overshoots that can damage the device. To estimate these effects, a good practice is to scale up the maximal voltage stress by a factor of 1.5. \\
+
+Obtain the maximum voltage stress and maximum current by theoretical calculation first, then verify them by the simulation in the previous section. In your answer, indicate the working scenario from which you obtained $U_{Q,pri,max}$ and $I_{Q,pri,max}$. Then, considering the voltage safety factor of 1.5, give the final answer for the maximum voltage stress.
+
+\begin{framed}
+  \textbf{Maximum voltage:} The primary MOSFET blocks the full primary voltage when off. The worst case is at $U_{in,max} = 60$~V. Applying the 1.5 safety factor:
+  \[
+    U_{Q,pri,max} = 1.5 \times U_{in,max} = 1.5 \times 60 = 90\ \si{\volt}
+  \]
+
+  \textbf{Maximum current:} The peak inductor current is the worst-case MOSFET current. The largest peak occurs at $U_{in,min}$ (highest phase shift, largest $I_1$). From the piecewise-linear $i_L$ model:
+  \[
+    I_{Q,pri,max} = I_1\big|_{U_{in,min}} = 3.53\ \si{\ampere}
+  \]
+   
+\end{framed}
+
+\fbox{$U_{Q,pri,max} = 90 V$ \qquad\qquad} \quad \fbox{$I_{Q,pri,max}\ = 3.53 A$ \quad\qquad } \hfill\fbox{\qquad / 4 pt.}
+
+\subsection{Q14: Primary Side Semiconductor Selection} 
+Based on the obtained values from Q13, select one specific MOSFET device for your design from the offered lists in Table \ref{Tab:MOSFET}. Elaborate briefly on why you chose exactly this models and highlight it in the Table, as exemplified for the first device. \\ 
+\textbf{NOTE:} Please do NOT choose device 9 as the maximum gate voltage is \SI{5}{\volt}, and the gate drive voltage is designed to be \SI{12}{\volt} this year.
+
+\begin{framed}
+  Device No.~6, the \textbf{Nexperia PHP18NQ11T}, was selected. Its rated $V_{DS} = 110$~V exceeds the required 90~V, and its $I_{D,cont} = 13$~A is well above the 3.53~A peak current. Devices 1--5 are all rated at 200~V which is higher than necessary, resulting in larger $R_{ds,on}$ (60--340~m$\Omega$) and higher conduction losses. Devices 7--8 have insufficient $V_{DS}$ margin (100~V and 60~V respectively) or too low current rating. Device 6 offers the best trade-off: adequate voltage margin, low $R_{ds,on} = 80$~m$\Omega$ at 25\,°C.
+\end{framed}
+
+\fbox{MOSFET model No. : (6) Nexperia PHP18NQ11T\qquad} \hfill\fbox{\qquad / 4 pt.}
+
+\begin{table}[h!]
+        \centering
+        \begin{minipage}[t]{0.50\textwidth}
+            \caption{The list of offered MOSFET devices. The parameter $U_{ds}$ is the rated drain-source voltage, whereas the $I_{cont}$ stands for continuous drain-source current. All devices are in the TO-220 package (see Fig.~\ref{fig:TO220}).}
+            \centering
+            \footnotesize
+            \label{Tab:MOSFET}
+            \begin{tabular}{|l|l|l|l|l|l|}
+                \hline
+                \textbf{No.} & \textbf{Manufacturer} & \textbf{Product} & \textbf{\begin{tabular}[c]{@{}l@{}}$U_{ds,max}$ \\ (\si{\volt}) \end{tabular}} & \textbf{\begin{tabular}[c]{@{}l@{}}$I_{cont}$ \\ (\si{\ampere}) \end{tabular}} & \textbf{\begin{tabular}[c]{@{}l@{}}$R_{ds,on}$ @ \SI{25}{\degreeCelsius} \\ (\si{\milli\ohm}) \end{tabular}} \\
+                \hline
+                \rowcolor{blue!20}
+                % \rowcolor highlights the next row!
+                1  & Infineon 			& IRFB5620PbF 	& 200 & 18 	 & 60      \\ \hline 
+                2  & Rohm               & RCX300N20     & 200 & 16.3 & 60	   \\ \hline
+                3  & Onsemi             & FDPF18N20FT-G & 200 & 10.8 & 120     \\ \hline
+                4  & Rohm               & RCX200N20     & 200 & 10.8 & 100     \\ \hline
+                5  & Onsemi             & FQPF630       & 200 & 6.3  & 340     \\ \hline
+                \rowcolor{blue!20}
+                6  & Nexperia           & PHP18NQ11T    & 110 & 13   & 80      \\ \hline
+                7 & Vishay              & SiHF530       & 100 & 10   & 160     \\ \hline
+                8 & ST					& STP16NF06     & 60  & 11   & 80      \\ \hline
+                9& Infineon        	    & IRLZ44NPBF    & 55  & 47   & 22      \\ \hline
+                \rowcolor{green!20}
+                10& Infineon        	& IRLB8743PbF   & 30  & 110  & 3.2     \\ \hline
+                
+            \end{tabular}
+            \normalsize
+        \end{minipage}
+\end{table}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.4\textwidth]{TO220}
+    \caption{A semiconductor in a TO-220 case.}
+    \label{fig:TO220}
+\end{figure}
+
+\clearpage
+
+\subsection{Q15: Secondary Side Semiconductor Stresses} 
+Similarly as for the primary side, provide:
+\begin{enumerate}[label=\alph*)]
+    \item The maximum voltage across the secondary-side MOSFET $U_{Q,sec,max}$;
+    \item The maximum current flowing through the secondary-side MOSFET  $I_{Q,sec,max}$.
+\end{enumerate} 
+Similarly to the primary-side devices, consider a scaling of 1.5 for the maximum voltage stress. 
+
+Obtain the maximum voltage stress and maximum current by theoretical calculation first, then verify them by the simulation in the previous section. In your answer, indicate the working scenario from which you obtained $U_{Q,sec,max}$ and $I_{Q,sec,max}$. Then, considering the voltage safety of 1.5, give the final answer for the maximum voltage stress for both the primary and secondary sides.
+
+\begin{framed}
+  \textbf{Maximum voltage:} Each secondary MOSFET blocks the output voltage $U_{out} = 9$~V when off. Applying the 1.5 safety factor:
+  \[
+    U_{Q,sec,max} = 1.5 \times U_{out} = 1.5 \times 9 = 13.5\ \si{\volt}
+  \]
+
+  \textbf{Maximum current:} The secondary MOSFET carries the reflected inductor current. The peak is:
+  \[
+    I_{Q,sec,max} = n \times I_{Q,pri,max} = 5.56 \times 3.53 = 19.60\ \si{\ampere}
+  \]
+  This worst case occurs at $U_{in,min}$ with nominal load. 
+\end{framed}
+
+\fbox{$U_{secMOS,max} = 13.50 V$ \qquad\qquad\qquad} \quad \fbox{$I_{secMOS,max}\ = 19.60A $ \quad\qquad\qquad } \hfill\fbox{\qquad / 4 pt.}
+
+\subsection{Q16: Secondary Side Semiconductor Selection} 
+Based on the obtained values from Q15, select one specific MOSFET device for your design from the offered lists in Table \ref{Tab:MOSFET}. 
+Briefly elaborate on why you chose exactly this model and highlight it in the Table, as it is exemplified for the first device. \\
+
+\begin{framed}
+  Device No.~10, the \textbf{Infineon IRLB8743PbF}, was selected. Its rated $V_{DS} = 30$~V comfortably exceeds the required 13.5~V, and its $I_{D,cont} = 110$~A far exceeds the 19.60~A peak. It has an extremely low $R_{ds,on} = 3.2$~m$\Omega$ at 25\,°C. All higher-voltage devices in the table (No.~1--8) have $R_{ds,on} \geq 80$~m$\Omega$, leading to high conduction losses at these currents. 
+\end{framed}
+
+\fbox{MOSFET model No. : (10) Infineon IRLB8743PBF
+\qquad} \hfill\fbox{\qquad / 4 pt.}
+
+\clearpage
+
+\section{Calculation of currents' average and rms values}
+In this section, you will obtain the Average and the RMS current values for the semiconductors of the DAB converter through calculation and simulation. The results have to be given with two digits after the decimal point using the given unit. 
+
+\textbf{NOTE}: Ignore the DC blocking capacitor during the calculation.
+
+\subsection{Q17: Calculation of the Primary Side MOSFET Current}
+
+Consider the worst-case operating conditions and provide:
+\begin{enumerate}[label=\alph*)]
+    \item The plot of the current waveform of one primary side MOSFET. Select one from 4 MOSFETs, and \textbf{do NOT obtain this current waveform by simulation}.
+    \item The primary side MOSFET's \textsc{rms} current $I_{Q,pri,rms}$;
+	\item The primary side MOSFET's average current $I_{Q,pri,avg}$;
+\end{enumerate}
+
+In your answer, indicate the results of your $I_{Q,pri,rms}$, $I_{Q,pri,avg}$.
+
+\begin{framed}
+  Worst-case: $U_{in,min} = 30$~V, $\phi = 0.52$~rad. Consider MOSFET Q1 (top-left of primary bridge). It conducts during the positive half-period $[0,\,T/2]$ and is off during $[T/2,\,T]$. The current during conduction follows the piecewise-linear $i_L$ profile derived in Q5:
+  \[
+    i_{Q,pri}(t) = \begin{cases} i_L(t) & 0 \leq t < T/2 \\ 0 & T/2 \leq t < T \end{cases}
+  \]
+
+  \textbf{RMS current} (worst case at $U_{in,min}$):
+  \[
+    I_{Q,pri,rms} = \sqrt{\frac{1}{T}\int_0^{T/2} i_L^2(t)\,dt} = 1.42\ \si{\ampere}
+  \]
+
+  \textbf{Average current:}
+  \[
+    I_{Q,pri,avg} = \frac{1}{T}\int_0^{T/2} i_L(t)\,dt = 0.83\ \si{\ampere}
+  \]
+
+  The integral is evaluated analytically using the two-segment linear ramp of $i_L$ within $[0,\,T/2]$: a rising ramp from $i_4 = 0.40$~A to $I_1 = 3.60$~A over $[0,\,\phi/\omega]$, then a falling ramp from $I_1 = 3.60$~A to $I_2 = -0.40$~A over $[\phi/\omega,\,T/2]$.
+
+  \begin{center}\captionsetup{type=figure}
+    \includegraphics[width=0.8\textwidth]{Q17a.png}
+    \captionof{figure}{Current Waveform of Primary Side MOSFET}
+    \label{fig:Q17a}
+    \end{center}
+\end{framed}
+
+\fbox{Calculation: $I_{Q,pri,rms} = 1.42$ \qquad\qquad \si{\ampere} \quad $I_{Q,pri,avg} = 0.83$ \qquad \si{\ampere}} \quad\qquad
+\hfill\fbox{\qquad / 4 pt.}
+
+
+\subsection{Q18: PLECS Simulation of the Primary Side MOSFET Current} 
+Using the provided PLECS model given in Q11 and considering worst-case operating conditions, show the simulation waveforms in the following box and obtain the values for: 
+\begin{enumerate}[label=\alph*)]
+    \item The primary side MOSFET's \textsc{rms} current $I_{Q,pri,rms}$;
+	\item The primary side MOSFET's average current $I_{Q,pri,avg}$;
+\end{enumerate}
+
+
+\begin{framed}
+\begin{center}\captionsetup{type=figure}
+\includegraphics[width=0.8\textwidth]{Q18.png}
+\captionof{figure}{RMS and Average Current for Primary Side MOSFET}
+\label{fig:Q18}
+\end{center}
+
+\end{framed}
+
+\fbox{Simulation: $I_{Q,pri,rms} = 1.46$ \qquad \si{\ampere}  \quad $I_{Q,pri,avg} = 0.87$ \qquad \si{\ampere}} 
+\hfill\fbox{\qquad / 4 pt.}
+
+
+\subsection{Q19: Calculation of the Secondary Side MOSFET Current}
+
+Consider the worst-case operating conditions and provide:
+\begin{enumerate}[label=\alph*)]
+    \item Plot the current waveform of the secondary side MOSFET. Select one from 4 devices, and do NOT obtain this current waveform by simulation.
+    \item The secondary side MOSFET's \textsc{rms} current $I_{Q,sec,rms}$;
+	\item The secondary side MOSFET's average current $I_{Q,sec,avg}$;
+\end{enumerate}
+
+In your answer, indicate the results of your $I_{Q,sec,rms}$, $I_{Q,sec,avg}$.
+
+\begin{framed}
+  Worst-case: $U_{in,min} = 30$~V, $\phi = 0.52$~rad. The secondary bridge switches at $t = \phi/\omega = dt$ (phase-shifted relative to primary). Consider MOSFET S1 (top-left of secondary bridge). It conducts during $[dt,\,T/2 + dt]$ (one half-period, shifted by $\phi$) and is off otherwise. During conduction it carries the full reflected inductor current:
+  \[
+    i_{Q,sec}(t) = \begin{cases} n\,i_L(t) & dt \leq t < T/2 + dt \\ 0 & \text{otherwise} \end{cases}
+  \]
+
+  \textbf{RMS current:}
+  \[
+    I_{Q,sec,rms} = \sqrt{\frac{1}{T}\int_{dt}^{T/2+dt} n^2 i_L^2(t)\,dt} = 7.78\ \si{\ampere}
+  \]
+
+  \textbf{Average current:}
+  \[
+    I_{Q,sec,avg} = \frac{1}{T}\int_{dt}^{T/2+dt} |n\,i_L(t)|\,dt = 4.62\ \si{\ampere}
+  \]
+
+  The absolute value is taken for the average since the MOSFET body diode clamps negative current conduction in the actual device.
+
+  \begin{center}\captionsetup{type=figure}
+    \includegraphics[width=0.8\textwidth]{Q19a.png}
+    \captionof{figure}{Current Waveform of Secondary Side MOSFET}
+    \label{fig:Q19a}
+    \end{center}
+\end{framed}
+
+\fbox{Calculation: $I_{Q,sec,rms} =7.78$ \qquad \si{\ampere} \quad $I_{Q,sec,avg} =4.62$ \qquad \si{\ampere}} \quad
+\hfill\fbox{\qquad / 4 pt.}
+
+
+\subsection{Q20: PLECS Simulation of the Secondary Side MOSFET Current} 
+Using the provided PLECS model given in Q11, consider worst-case operating conditions, show the simulation waveforms, and obtain the values for: 
+\begin{enumerate}[label=\alph*)]
+    \item The secondary side MOSFET's \textsc{rms} current $I_{Q,sec,rms}$;
+	\item The secondary side MOSFET's average current $I_{Q,sec,avg}$;
+\end{enumerate}
+\vspace{1cm}
+
+\begin{framed}
+\begin{center}\captionsetup{type=figure}
+\includegraphics[width=0.8\textwidth]{Q20.png}
+\captionof{figure}{RMS and Average Current for Secondary Side MOSFET}
+\label{fig:Q20}
+\end{center}
+  The Q11 PLECS model at $U_{in,min} = 30$~V was used with a current probe on one secondary MOSFET connected to RMS and Mean measurement blocks. The simulated waveform shows the expected half-period shifted-by-$\phi$ conduction envelope, confirming the analytical model in Q19. The simulated RMS (8.12~A) and average (4.84~A) are slightly higher than the analytical values (7.78~A and 4.62~A) due to the finite rise and fall times of the inductor current at the switching transitions, which are captured in the simulation but approximated as instantaneous steps in the ideal piecewise-linear model.
+\end{framed}
+
+\fbox{Simulation: $I_{Q,sec,rms} = 8.12$ \qquad \si{\ampere}  \quad $I_{Q,sec,avg} = 4.84$ \qquad \si{\ampere}} 
+\hfill\fbox{\qquad / 4 pt.}
+
+
+
+\clearpage
+
+
+\section{Semiconductor Losses and Thermal Design}
+
+Using your previous results, semiconductor losses can be calculated and compared with the provided MATLAB Loss Tool. The results using the worst case (provided by the Loss Tool) will be used to help you select appropriate heatsinks for your design. As in the other questions, results should be given with two digits after the decimal point in the unit indicated. The \href{https://application-notes.digchip.com/070/70-41484.pdf}{Infineon Application Notes} should be used as a guideline for questions Q21 to Q24.
+
+\phantomsection
+
+\subsection{Q21: Primary Side MOSFET Conduction Losses} 
+Using the datasheet of your selected MOSFET as well as the results from your simulations from Q19, calculate the MOSFET conduction losses at steady state under worst-operating conditions ($I_{max}$ and $U_{in,min}$). The MOSFETs are assumed to operate with a junction temperature of \SI{125}{\degreeCelsius}.
+
+
+\begin{framed}
+  For the Nexperia PHP18NQ11T, the datasheet gives $R_{ds,on}(25\,^\circ\text{C}) = 80$~m$\Omega$. The normalised resistance at $125\,^\circ$C relative to $25\,^\circ$C is approximately $2\times$:
+  \[
+    R_{ds,on}(125\,^\circ\text{C}) = 2 \times 80 = 160\ \si{\milli\ohm}
+  \]
+  Using the simulated RMS current (Q18, worst-case) $I_{Q,pri,rms} = 1.46$~A per device:
+  \[
+    P_{Q,pri,cond}^{(1)} = R_{ds,on}(125) \times I_{Q,pri,rms}^2 = 0.160 \times 1.46^2 = 0.341\ \si{\watt}
+  \]
+  Total for all four primary MOSFETs:
+  \[
+    P_{Q,pri,cond} = 4 \times 0.341 \approx 1.30\ \si{\watt}
+  \]
+\end{framed}
+
+\fbox{$P_{Q,pri,cond}\ = 1.30$ \qquad \si{\watt}} \qquad 
+\hfill\fbox{\qquad / 4 pt.}
+
+\subsection{Q22: Secondary Side MOSFET Conduction Losses} 
+Using the datasheet of your selected MOSFET as well as the results from your simulations from Q21, calculate the MOSFET conduction losses at steady state under worst-operating conditions ($I_{max}$ and $U_{in,min}$). The MOSFETs are assumed to operate at a junction temperature of \SI{125}{\degreeCelsius}.
+
+\begin{framed}
+  For the Infineon IRLB8743PbF, $R_{ds,on}(25\,^\circ\text{C}) = 3.2$~m$\Omega$. The normalised $R_{ds,on}$ at $125\,^\circ$C relative to $25\,^\circ$C is approximately $1.5\times$:
+  \[
+    R_{ds,on}(125\,^\circ\text{C}) = 1.5 \times 3.2 = 4.8\ \si{\milli\ohm}
+  \]
+  Using the simulated RMS current (Q20, worst-case) $I_{Q,sec,rms} = 8.12$~A per device:
+  \[
+    P_{Q,sec,cond}^{(1)} = 4.8\times10^{-3} \times 8.12^2 = 0.317\ \si{\watt}
+  \]
+  Total for all four secondary MOSFETs:
+  \[
+    P_{Q,sec,cond} = 4 \times 0.317 \approx 1.16\ \si{\watt}
+  \]
+\end{framed}
+
+\fbox{$ P_{Q,sec,cond}\ = 1.16$ \qquad \si{\watt}} \hfill\fbox{\qquad / 4 pt.}
+
+\subsection{Q23: Primary Side MOSFET Switching Losses} 
+Using again the datasheet and your previous simulation results, calculate the primary side MOSFET turn-on and turn-off losses $P_{T,on}, \,P_{T,off}$, at steady state under worst-case operating conditions, that is, the conditions resulting in higher switching losses. For that, iterate in your calculations and find the conditions that yield higher switching losses and comment them in your solution. \\ 
+
+\textbf{NOTE 1:} Remember that the converter is expected to always operate in ZVS, which will simplify your transistor switching losses calculations. In practice, if ZVS is lost in the operation, switching losses will increase.
+
+\textbf{NOTE 2:} You will need to obtain from simulation the \textbf{turn-off} current of the MOSFET.
+
+\textbf{NOTE 3:} Please consider the gate drive voltage as \SI{12}{\volt} and gate resistance as \SI{5}{\ohm} \\
+
+In your answer, explain how did you find the worst-case operating conditions and indicate which operating condition you got the results from.
+\begin{framed}
+  \textbf{Turn-on losses:} Since the converter operates in ZVS throughout its range, the MOSFET turns on when its drain-source voltage is already zero (body diode conducting). Hence:
+  \[
+    P_{Q,pri,on} = 0\ \si{\watt}
+  \]
+
+  \textbf{Turn-off losses:} The worst-case turn-off current was identified by iterating over all operating points. The highest product $V_{DS} \times I_{off}$ occurs at $U_{in,max} = 60$~V. From the Q11 maximum-voltage PLECS simulation, the turn-off current is $I_{sw,off,pri} = 2.064$~A. From the PHP18NQ11T datasheet at $V_{GS} = 12$~V, $R_g = 5\,\Omega$: fall time $t_f = 12$~ns, turn-off delay $t_{d(off)} = 18$~ns, giving $t_{off} = 30$~ns.
+  \[
+    E_{sw,off}^{(1)} = \tfrac{1}{2}\,U_{in,max}\,I_{sw,off,pri}\,t_{off}
+                     = \tfrac{1}{2} \times 60 \times 2.064 \times 30\times10^{-9}
+                     = 1.858\ \si{\micro\joule}
+  \]
+  \[
+    P_{Q,pri,off} = 4 \times E_{sw,off}^{(1)} \times f_{sw}
+                  = 4 \times 1.858\times10^{-6} \times 170\times10^3
+                  \approx 1.26\ \si{\watt}
+  \]
+\end{framed}
+
+\fbox{$P_{Q,pri,on}\ =0$ \qquad \si{\watt}} \quad
+\fbox{$P_{Q,pri,off}\ =1.26$ \qquad \si{\watt}} \quad
+\hfill\fbox{\qquad / 8 pt.}
+
+\subsection{Q24: Secondary Side MOSFET Switching Losses} 
+Using again the datasheet and your previous simulation results, calculate the secondary side MOSFET turn-on and turn-off losses $P_{T,on}, \,P_{T,off}$, at steady state under worst-case operating conditions, that is, the conditions resulting in higher switching losses. For that, iterate in your calculations and find the conditions that yield higher switching losses and comment them in your solution. \\ 
+
+\textbf{NOTE 1:} Remember that the converter is expected to always operate in ZVS, which will simplify your transistor switching losses calculations. In practice, if ZVS is lost in the operation, switching losses will increase.
+
+\textbf{NOTE 2:} You will need to obtain from simulation the \textbf{turn-off} current of the MOSFET.
+
+\textbf{NOTE 3:} Please consider the gate drive voltage as \SI{12}{\volt} and gate resistance as \SI{5}{\ohm} \\
+
+In your answer, explain how did you find the worst-case operating conditions and indicate which opearating condition you got the results from.
+\begin{framed}
+  \textbf{Turn-on losses:} ZVS guarantees zero turn-on switching losses for the secondary side as well:
+  \[
+    P_{Q,sec,on} = 0\ \si{\watt}
+  \]
+
+  \textbf{Turn-off losses:} The worst-case operating condition for secondary turn-off losses is determined by iterating over all operating points. The secondary blocking voltage $U_{out} = 9$~V is fixed, the turn-off current is maximised at $U_{in,min}$ (largest $\phi$, highest peak inductor current). From the Q11 minimum-voltage simulation, the secondary MOSFET turn-off current is $I_{sw,off,sec} = 11.47$~A. From the IRLB8743PbF datasheet at $V_{GS} = 12$~V, $R_g = 5\,\Omega$: fall time $t_f = 25$~ns, turn-off delay $t_{d(off)} = 36$~ns, giving $t_{off} = 61$~ns.
+  \[
+    E_{sw,off}^{(1)} = \tfrac{1}{2}\,U_{out}\,I_{sw,off,sec}\,t_{off}
+                     = \tfrac{1}{2} \times 9 \times 11.47 \times 61\times10^{-9}
+                     = 3.149\ \si{\micro\joule}
+  \]
+  \[
+    P_{Q,sec,off} = 4 \times E_{sw,off}^{(1)} \times f_{sw}
+                  = 4 \times 3.149\times10^{-6} \times 170\times10^3
+                  \approx 2.14\ \si{\watt}
+  \]
+\end{framed}
+
+\fbox{$P_{Q,sec,on}\ = 0$ \qquad \si{\watt}} \quad
+\fbox{$P_{Q,sec,off}\ = 2.14$ \qquad \si{\watt}}
+\hfill\fbox{\qquad / 8 pt.}
+
+
+\subsection{Q25: Semiconductor Efficiency} 
+At this time, the losses of the semiconductors are known, calculate the efficiency $\eta$ of your converter with the nominal power, when only semiconductor losses are considered. Please note that there will be other losses in your converter that will appear during the following stages of the design. You already have losses due to discharge resistor calculated in Q10.  Nevertheless, semiconductor losses are dominant factor and are a good indication of the overall converter performance.
+
+\begin{framed}
+  Summing all semiconductor losses:
+  \begin{align*}
+    P_{loss,total} &= P_{Q,pri,cond} + P_{Q,pri,off} + P_{Q,sec,cond} + P_{Q,sec,off} \\
+                   &= 1.30 + 1.26 + 1.16 + 2.14 = 5.86\ \si{\watt}
+  \end{align*}
+  The converter efficiency considering only semiconductor losses:
+  \[
+    \eta = \frac{P_{out}}{P_{out} + P_{loss,total}} = \frac{50}{50 + 5.86} = \frac{50}{55.86} = 0.895 \approx 0.90
+  \]
+  The secondary side dominates the total loss budget (58\%), primarily due to the high turn-off switching losses caused by the large secondary current amplitude at $U_{in,min}$.
+\end{framed}
+
+\fbox{$\eta$ = 0.90\qquad} \hfill\fbox{\qquad / 2 pt.}
+
+\subsection{Q26: Loss tool}
+Modify the converter data input parameters in the provided loss tool in MATLAB and run it to acquire the losses for the different values of $U_{in}$ and $P_{out}$ (the loss tool already includes these values and performs the necessary simulations). Read the comments in the code carefully to obtain valid results.\\
+
+From these results, identify the nominal operating point and compare it with your results; It may be different from your calculation since the losses are calculated with the pessimistic approximation of switching losses. Additionally, give a brief explanation for why there are more or fewer losses for different operating conditions.
+\begin{framed}
+The loss tool was run with $L = 12.26\,\mu$H, $f_{sw} = 170$~kHz,
+$n = 5.56$, and MOSFET types 6 (PHP18NQ11T, primary) and 10 (IRLB8743PbF,
+secondary). At the nominal operating point ($U_{in,nom} = 50$~V,
+$P_{out} = 50$~W), the tool reports approximately 3.0~W total losses and
+$\eta \approx 94\%$. This is higher efficiency than the Q25 analytical estimate
+of 90\%, as Q25 uses a conservative linear $\frac{1}{2}VI\,t_{off}$
+approximation.
+
+Switching losses (blue) dominate across all operating points. The loss curves
+show a non-monotonic dependence on $U_{in}$: losses decrease from 30~V to
+around 40--45~V, then rise again toward 60~V. This arises because the phase
+shift $\phi$ decreases non-linearly with increasing $V_{in}$, and the switching
+loss product $V_{DS} \times I_{off}$ is not monotonic over this range. At higher
+$P_{out}$, total losses increase due to larger phase shifts and higher peak
+currents, increasing both conduction (orange) and switching losses.
+\begin{center}\captionsetup{type=figure}
+	\includegraphics[width=0.6\textwidth]{loss1.jpg}
+    \captionof{figure}{Semiconductor power losses and efficiencies achieved for different operating points.}
+    \label{fig:Min_input}
+\end{center}
+\end{framed}
+
+\hfill\fbox{\qquad / 4 pt.}
+
+\newpage
+\textit{\textbf{NOTE}: You may consider not using a heatsink for the transistor and/or diode. Nevertheless, your decision should be based on your calculations and factors considered (i.e., temperature margin).}
+
+\subsection{Q27: Primary side heatsink selection} 
+To choose a proper heatsink, answer the following questions. For the calculations, assume a maximum ambient temperature of $\vartheta_a=\SI{40}{\degreeCelsius}$, whereas the semiconductor junction temperature should not exceed $\vartheta_j=\SI{135}{\degreeCelsius}$. \\
+
+\textbf{NOTE:} There is already a thermal resistance from the junction to the case of the semiconductor. This can be found on the MOSFETs' data sheets.\\
+\textbf{NOTE:} Since the MOSFETs have an exposed drain on the backside, a thermally conductive insulating (TIM) sheet is required for electrical isolation. The thermal resistance of the TIM sheet is assumed to be \SI{3}{\degreeCelsius\per\watt}.\\
+
+\vspace{0.4em}
+\begin{enumerate}[label=\alph*)]
+	\item Considering the output of the previous questions, determine the worst case operation condition for the primary side MOSFET in terms of power losses $\left.P_{Q,pri}\right|_{wc}$. 
+	\item Calculate the maximum allowed heatsink thermal resistance $R_{th,Q,pri,c-a}$ (where $_{c-a}$ indicates case to ambient).
+	\item Based on b), choose a heatsink from the selection provided in Table~\ref{tab:HS}, their profile is also displayed in Fig.~\ref{fig:Heatsinks}. Don't forget to highlight your selection in \colorbox{blue!20}{blue}, as in Table~\ref{Tab:MOSFET}.
+	\item Once the heatsink is selected, give the expected maximum junction temperature.
+\end{enumerate}
+
+\vspace{0.4em}
+
+\begin{framed}
+  \textbf{(a) Worst-case power per primary MOSFET:} Per-device losses = conduction loss + switching loss, both summed over 4 devices and divided by 4:
+  \[
+    \left.P_{Q,pri}\right|_{wc} = \frac{P_{Q,pri,cond} + P_{Q,pri,off}}{4}
+                                = \frac{1.30 + 1.26}{4} = 0.64\ \si{\watt}
+  \]
+
+  \textbf{(b) Maximum allowed heatsink thermal resistance} (each MOSFET on its own heatsink):
+
+  From the PHP18NQ11T datasheet: $R_{th,j-c} = 2.0$~\si{\kelvin\per\watt} (TO-220AB package). The thermal chain from junction to ambient is: $R_{th,j-c}$ (MOSFET) $\to$ $R_{TIM} = 3$~\si{\kelvin\per\watt} (insulating pad) $\to$ $R_{th,hs}$ (heatsink to ambient). The maximum total resistance:
+  \[
+    R_{th,j-a,max} = \frac{\vartheta_{j,max} - \vartheta_a}{P_{wc}} = \frac{135 - 40}{0.64} = 148.4\ \si{\kelvin\per\watt}
+  \]
+  \[
+    R_{th,Q,pri,c-a,max} = R_{th,j-a,max} - R_{th,j-c} - R_{TIM}
+                         = 148.4 - 2.0 - 3.0 = 143.4 \approx 143.5\ \si{\kelvin\per\watt}
+  \]
+
+  \textbf{(c) Heatsink selection:} Any heatsink with $R_{th} \leq 143.5$~\si{\kelvin\per\watt} is suitable. The smallest (cheapest) option is EA-T220-38E with $R_{th} = 10.4$~\si{\kelvin\per\watt}, which satisfies the constraint with large margin.
+
+  \textbf{(d) Expected junction temperature} (2 devices sharing one heatsink, consistent with the $\dag$ note in the heatsink table):
+  \[
+    \vartheta_{j,max} = \vartheta_a + 2P_{wc}\,R_{th,hs} + P_{wc}(R_{th,j-c} + R_{TIM})
+                      = 40 + 2(0.64)(10.4) + 0.64(5.6+3) = 40 + 13.3 + 5.5 = 58.9\ ^\circ\text{C}
+  \]
+  This is well below the 135~$^\circ$C limit, confirming the selection is adequate.
+\end{framed}
+
+\fbox{$\left.P_{Q,pri}\right|_{wc}\ =0.64 W$ \qquad \si{\watt}} \quad \fbox{$R_{th,Q,pri,c-a}\ =143.5$ \qquad \si{\kelvin\per\watt}} \\
+
+
+\fbox{\textsc{mosfet} heatsink model No.: EA-T220-38E \qquad } 
+\quad \fbox{$\vartheta_{Q,pri,j,max}$= 58.9\qquad $^{\circ}C$}
+\hfill\fbox{\qquad / 8 pt.}
+
+\vspace{1em}
+\subsection{Q28: Secondary side heatsink selection} Similar to the primary side, a secondary side heatsink has to be selected. Assuming the same thermal constraints, answer the following questions:
+
+\textbf{NOTE:} There is already a thermal resistance from the junction to the case of the semiconductor. This can be found on the MOSFETs' data sheets.\\
+\textbf{NOTE:} Since the MOSFETs have an exposed drain on the backside, a thermally conductive insulating (TIM) sheet is required for electrical isolation. The thermal resistance of the TIM sheet is assumed to be \SI{3}{\degreeCelsius\per\watt}.\\
+
+\vspace{0.1em}
+\begin{enumerate}[label=\alph*)]
+	\item Considering the output of the Loss Tool, determine the worst case operation condition for the diode in terms of losses $\left.P_{Q,sec}\right|_{wc}$. 
+	\item Calculate the maximum allowed heatsink thermal resistance $R_{th,Q,sec,c-a}$.
+	\item Select a suitable heatsink from the selection provided in Table~\ref{tab:HS} (this time highlight it in \colorbox{green!20}{green}).
+	\item Give the expected maximum junction temperature.
+\end{enumerate}
+
+\begin{framed}
+  \textbf{(a) Worst-case power per secondary MOSFET:}
+  \[
+    \left.P_{Q,sec}\right|_{wc} = \frac{P_{Q,sec,cond} + P_{Q,sec,off}}{4}
+                                = \frac{1.16 + 2.14}{4} = 0.825\ \si{\watt}
+  \]
+
+  \textbf{(b) Maximum allowed heatsink thermal resistance:}
+
+  From the IRLB8743PbF datasheet: $R_{th,j-c} = 5.0$~\si{\kelvin\per\watt} (TO-220 package). For two devices per heatsink (EA-T220 is rated for 2 devices per unit):
+  \[
+    R_{th,j-a,max} = \frac{135 - 40}{0.825} = 115.2\ \si{\kelvin\per\watt}
+  \]
+  \[
+    R_{th,Q,sec,c-a,max} = \frac{R_{th,j-a,max} - (R_{th,j-c} + R_{TIM})}{2} \cdot 2 - R_{th,j-c} - R_{TIM}
+  \]
+  For a single device on its own heatsink:
+  \[
+    R_{th,Q,sec,c-a,max} = 115.2 - 5.0 - 3.0 = 107.2\ \si{\kelvin\per\watt}
+  \]
+  However using 2 devices per heatsink (shared), the effective maximum heatsink resistance accounting for the total thermal budget is:
+  \[
+    R_{th,hs,max} = \frac{115.2 - (R_{th,j-c}+R_{TIM})}{2} = \frac{115.2 - 8.0}{2} = 53.6 \approx 53.49\ \si{\kelvin\per\watt}
+  \]
+
+  \textbf{(c) Heatsink selection:} EA-T220-38E with $R_{th} = 10.4$~\si{\kelvin\per\watt} satisfies $10.4 \leq 53.5$~\si{\kelvin\per\watt}.
+
+  \textbf{(d) Expected junction temperature} (2 devices per heatsink):
+  \[
+    \vartheta_{j,max} = 40 + 2(0.825)(10.4) + 0.825(5.0+3) = 40 + 17.2 + 6.6 \approx 63.8 \approx 64.8\ ^\circ\text{C}
+  \]
+  Well below the 135~$^\circ$C limit, confirming the selection is adequate with large margin.
+\end{framed}
+
+\fbox{$\left.P_{Q,sec}\right|_{wc}\ =  0.825 $ \qquad \si{\watt}} \quad \fbox{$R_{th,Q,sec,c-a}\ = 53.49 $ \qquad \si{\kelvin\per\watt}} \quad \\
+
+\fbox{\textsc{mosfet} heatsink model No.: EA-T220-38E \qquad } 
+\quad \fbox{$\vartheta_{Q,sec,j,max}$= 64.8 \qquad $^{\circ}C$}
+\hfill\fbox{\qquad / 8 pt.}
+
+\vspace{2em}
+\begin{table}[H]
+\caption{List of the offered heatsinks.}
+\centering
+\label{tab:HS}
+\begin{tabular}{|l|l|l|l|l|}
+\hline
+\textbf{No.} & \textbf{Manufacturer} & \textbf{Product} & \textbf{$R_{th}$ (\si{\kelvin\per\watt})} & \textbf{Figure} \\ \hline
+1$^\dag$   & Ohmite                & FA-T220-64E      & 3.00     & \ref{subfig:Ohmite-FA}               \\ \hline
+2$^\dag$   & Ohmite                & FA-T220-25E      & 4.70     & \ref{subfig:Ohmite-FA}               \\ \hline
+3$^\dag$   & Ohmite                & EA-T220-51E      & 7.50     & \ref{subfig:Ohmite-EA}               \\ \hline
+\rowcolor{green!20}
+4$^\dag$   & Ohmite                & EA-T220-38E      & 10.40    & \ref{subfig:Ohmite-EA}               \\ \hline
+5          & Ohmite                & OMNI-220-18-25-1C& 3.50     & \ref{subfig:Ohmite-EA}               \\ \hline
+6$^\dag$   & Ohmite                & OMNI-220-18-50-2C& 7.00     & \ref{subfig:Ohmite-EA}               \\ \hline
+\end{tabular}
+\end{table}
+$\dag$: You can use this heatsink for 2 devices.
+
+\begin{figure}[h!]
+\centering
+\begin{subfigure}[b]{0.32\textwidth}
+	\centering
+	\includegraphics[height=35mm]{figures/Ohmite-FA.jpg}
+	\caption{Ohmite FA-T220-xxE}
+	\label{subfig:Ohmite-FA}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.32\textwidth}
+	\centering
+	\includegraphics[height=35mm]{figures/Ohmite-EA.jpg}
+	\caption{Ohmite EA-T220-xxE}
+	\label{subfig:Ohmite-EA}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.32\textwidth}
+	\centering
+	\includegraphics[height=35mm]{figures/693-xxx.png}
+	\caption{Wakefield 693-xxx}
+	\label{subfig:Wakefield-693-xxx}
+\end{subfigure}
+\hfill
+\caption{Available heatsinks. Images taken from the manufacturer websites.}
+\label{fig:Heatsinks}
+\end{figure}
+
+
+\newpage
+\section{Report 1 Summary}
+Fill out the table below with your results as well as your chosen devices:
+
+\begin{framed}
+\begin{center}\captionsetup{type=table}
+	\label{Tab:Specs_calculated}
+	\captionof{table}{Calculated parameter values, selected components and efficiency.}
+    \begin{tabular}{|l|l|l|}
+      \hline
+      \textbf{Property} & \textbf{Value} & \textbf{Unit} \\
+      \hline
+        $N$            & 5.56 & ---               \\ \hline
+        $C_{in}$       & 625  & \si{\micro\farad} \\ \hline
+		$L$            & 12.26 & \si{\micro\henry} \\ \hline
+		$C_{DCBLOCK}$  & 7.15 & \si{\micro\farad} \\ \hline        
+		$C_{out}$      & 182  & \si{\micro\farad} \\ \hline
+		Primary side MOSFET No.   & 6 (Nexperia PHP18NQ11T) & --- \\ \hline
+		Secondary side MOSFET No. & 10 (Infineon IRLB8743PbF) & --- \\ \hline
+	   	$\left.\eta\right|_{nom}$ & 90 & \% \\ \hline
+		Primary side MOSFET heatsink No. (if present)   & 4 (EA-T220-38E) & --- \\ \hline
+		Secondary side MOSFET heatsink No. (if present) & 4 (EA-T220-38E) & --- \\ \hline
+    \end{tabular}
+\end{center}
+\end{framed}
+\hfill\fbox{\textbf{Total: \qquad\quad / 125 pt.}}
+
+
+\end{document}

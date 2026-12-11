@@ -1,0 +1,219 @@
+(footprint "TO-220AB"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(property "Reference" "REF**"
+		(at 6.918198 1.10375 0)
+		(unlocked yes)
+		(layer "F.SilkS")
+		(uuid "4a100b85-b8e2-4be1-baf0-9c0820dd8bc9")
+		(effects
+			(font
+				(size 1.524 1.524)
+				(thickness 0.254)
+			)
+		)
+	)
+	(property "Value" "Put MOSFET Part Number Here!"
+		(at -7.280402 17.86233 0)
+		(unlocked yes)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "4da55f24-0728-4c6a-98ef-59693c1784e3")
+		(effects
+			(font
+				(size 1.524 1.524)
+				(thickness 0.254)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 90)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "49de34ea-fce3-4ca6-9a58-c89c20845575")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 90)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "afec72c0-aebc-432c-b7ad-70c8cb2525cd")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(sheetname "DAB_Schematic")
+	(sheetfile "DAB_Schematic.kicad_sch")
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_line
+		(start -5.35 -2.85)
+		(end -5.35 1.85)
+		(stroke
+			(width 0.2)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "69cd1056-5242-4d5e-9d8e-2ec5b5af474f")
+	)
+	(fp_line
+		(start -5.35 -2.85)
+		(end 5.35 -2.85)
+		(stroke
+			(width 0.2)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "4371e9a7-620c-438f-b517-5c3889f7a8fd")
+	)
+	(fp_line
+		(start -5.35 -2.35)
+		(end 5.35 -2.35)
+		(stroke
+			(width 0.2)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "cff84bf1-58d6-4134-833d-9e7ba4291d06")
+	)
+	(fp_line
+		(start -5.35 1.85)
+		(end 5.35 1.85)
+		(stroke
+			(width 0.2)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "b8fe3e6f-a4e0-431c-abef-541091dd0430")
+	)
+	(fp_line
+		(start 5.35 -2.85)
+		(end 5.35 1.85)
+		(stroke
+			(width 0.2)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "cbc55a52-71a0-40ee-812c-16f29eb34cdb")
+	)
+	(fp_circle
+		(center -4.7 1.2)
+		(end -4.575 1.2)
+		(stroke
+			(width 0.25)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.SilkS")
+		(uuid "ff15b722-4c97-4adc-a2fa-f313b5a08ab1")
+	)
+	(fp_line
+		(start -5.35 -2.85)
+		(end -5.35 1.85)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "User.13")
+		(uuid "df2cd692-a87b-415e-bb9d-7ec6fdb3bff0")
+	)
+	(fp_line
+		(start -5.35 -2.85)
+		(end 5.35 -2.85)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "User.13")
+		(uuid "d9b24f0b-2c85-4857-aa6c-5e05b6d0d310")
+	)
+	(fp_line
+		(start -5.35 -1.55)
+		(end 5.35 -1.55)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "User.13")
+		(uuid "d42c45e3-a256-4d57-8f0a-c2ae68c926db")
+	)
+	(fp_line
+		(start -5.35 1.85)
+		(end 5.35 1.85)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "User.13")
+		(uuid "b15a9675-5525-4f55-95ff-1cc0af71ecf9")
+	)
+	(fp_line
+		(start 5.35 -2.85)
+		(end 5.35 1.85)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "User.13")
+		(uuid "6780b63a-a7c4-4f0f-9534-e6b58e95dd95")
+	)
+	(fp_line
+		(start -0.5 0)
+		(end 0.5 0)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "User.15")
+		(uuid "043f88a1-eed2-4e95-9280-70e6428c5fe3")
+	)
+	(fp_line
+		(start 0 -0.5)
+		(end 0 0.5)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "User.15")
+		(uuid "1db37ee4-8381-4324-bf66-3e23463ddab0")
+	)
+	(pad "1" thru_hole rect
+		(at -2.54 0 90)
+		(size 1.6 1.6)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "cbd5d5d8-a175-4486-81b3-5c71f958a35a")
+	)
+	(pad "2" thru_hole circle
+		(at 0 0 90)
+		(size 1.6 1.6)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(thermal_bridge_angle 90)
+		(uuid "5aec544b-a714-44bb-b65f-8c241dde16bb")
+	)
+	(pad "3" thru_hole circle
+		(at 2.54 0 90)
+		(size 1.6 1.6)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(thermal_bridge_angle 90)
+		(uuid "3fc1e5d6-b891-440b-83f8-5a2864b85f80")
+	)
+	(embedded_fonts no)
+	(model "${KICAD10_3DMODEL_DIR}/Package_TO_SOT_THT.3dshapes/TO-220-3_Vertical.step"
+		(offset (xyz -2.54 0 0))
+		(scale (xyz 1 1 1))
+		(rotate (xyz 0 0 0))
+	)
+)

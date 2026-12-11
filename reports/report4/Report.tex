@@ -1,0 +1,653 @@
+\documentclass{PELsmallreport}
+
+\graphicspath{{gfx/}}
+\bibliography{Bibliography.bib}
+
+\usepackage{siunitx}
+\usepackage{multirow}
+\usepackage{pgf-pie}
+
+\setAuthorOne{{Charles Bishop 423149}}   
+\setAuthorTwo{{Abhineet Agarwal 421916}}
+
+\begin{document}
+\maketitle
+
+\tableofcontents
+\vfill
+
+\clearpage
+
+\section*{Overview}
+\addcontentsline{toc}{section}{Overview}
+
+The last part of the project course deals with the control, assembling, and testing of the designed Dual Active Bridge (DAB) converter.  \\
+
+The regulation of the output voltage will be realised using a digital controller board (based on the Texas Instrument F28335 controller) developed by the laboratory. The controller is programmed in PLECS using so-called code generation, through which the model is compiled into C code before being loaded onto the microcontroller. The PLECS model generates pulse-width modulation signals to the switches according to a proportional-integral control loop. The gains of the control loop will first be tuned in offline simulations, similarly to the simulations in Report 1. Once the performance of the control loop has been validated offline, it will be integrated in the PLECS model that in turn is programmed onto the digital controller DSP. This model also implements all the necessary protection for safe operation of the converter during the subsequent testing. \\
+
+Once the controller performance has been validated in simulations, the converter will be assembled and tested. To facilitate the debugging, each part of the converter will be tested systematically to step-by-step verify the correct behaviour of the converter.
+
+%To facilitate the debugging, the assembling and testing are divided in different steps, aimed at individually verifying the correct behaviour of each part of converter. \\
+
+\begin{figure}[h]
+\includegraphics[width=0.95\textwidth]{gfx/dab_schematic_default.png}
+\caption{Schematics of the DAB converter for this report.}
+\label{fig:figure2}
+\end{figure}
+
+During the testing, the following instruments will be used:
+\begin{itemize}
+    \item one digital controller,  
+    \item one BK Precision 9132B DC power supply,
+    \item one BK Precision 8542B active load,
+    \item one Rigol DS1074 oscilloscope,
+    \item one Newtons4th Ltd PPA5530 power analyser,
+    \item two current probes with amplifiers,
+    \item and one FLIR E60 thermal camera \\
+    %\item two \href{https://elektroautomatik.com/shop/media/pdf/85/af/18/05100400_EN.pdf}{\textit{Elektro-Automatik EA-PSI 5200-10A} DC power supplies} (or equivalent power supplies),
+    %\item a \href{https://bkpmedia.s3.amazonaws.com/downloads/manuals/en-us/8500B_Series_manual.pdf}{\textit{BK Precision 8542B} Active Load},
+    %\item a \href{https://rigolshop.eu/downloadable/download/attachment/id/10088/}{\textit{Rigol DS1074Z} Oscilloscope},
+    %\item a \href{https://www.newtons4th.com/wp-content/uploads/2021/03/D000229_PPA5500-User-Manual.pdf}{\textit{Newtons4th Ltd PPA5530} Power Analyzer},
+    %\item a \href{https://www.flir.com/globalassets/imported-assets/document/flir-exx-series-user-manual.pdf}{\textit{FLIR E60} Thermal Camera}. \\
+\end{itemize} 
+
+As in previous reports, please fill in the specifications assigned to your group in \ref{Tab:Specs}.
+
+\begin{table}[H]
+\caption{Given parameters and design requirements for the DAB converter.}
+\centering
+\label{Tab:Specs}
+\begin{tabular}{|l|l|l|}
+  \hline
+  \textbf{Property} & \textbf{Value} & \textbf{Unit} \\
+  \hline
+  $P_{out,nom}$ & 50 & \si{\watt} \\ \hline
+ % $P_{out,min,CCM}$ & 10 & \si{\watt} \\ \hline
+  $U_{in,nom}$ & 50 & \si{\volt} \\ \hline
+% $U_{in,range,rel}$ & $\pm 25$  & \% \\ \hline
+  $U_{in,min}$ & 30  & \si{\volt} \\ \hline
+  $U_{in,max}$ & 60 & \si{\volt} \\ \hline  
+  $U_{out}$ &  & \si{\volt} \\ \hline
+  $\Delta U_{out,pp,rel}$ & 2 & \% \\ \hline
+  $f_{sw}$ &  & \si{\kilo\hertz}\\ \hline
+\end{tabular}
+\end{table}
+
+\subsection*{Safety disclaimer}
+\addcontentsline{toc}{subsection}{Safety Disclaimer}
+The voltages and currents used during the testing of your converter can be sufficiently high to cause harm. Therefore, it is of outmost importance to respect safety precautions, by for example:
+\begin{itemize}
+    \item Not touching any exposed connections when the converter is energised
+    \item Always turning off the power before making any changes to the set up
+    \item Using the available test points for measuring voltages in the converter. You should always make sure the probes are connected correctly with respect to ground before turning on the power. The voltage probes should be connected securely to the board, i.e. you should not hold the probe in place using your hands
+   \item Using the current limit on the DC power supply by always setting it to a reasonable value. During the preliminary assembly and testing, it is recommended to keep the current limiter set to 0.1 A. Once the complete converter is tested, the current limit should not be set higher than your expected RMS current. Setting the current limit appropriately will protect you, and the hardware components, in case of accidental short circuits
+   \item Paying attention to polarity and pin order of components before soldering them to the PCB board
+   \item Being careful when using the soldering irons, as these reach temperatures of close to 400$^\circ$C
+\end{itemize}
+
+\noindent If in doubt, always ask.
+
+
+\subsection*{Instructions on Report Style}
+\addcontentsline{toc}{subsection}{Instructions on Report Style}
+For the questions in this report, please provide descriptions of how each test or simulation was carried out. Include the details that are necessary to fully understand the setup or simulation. If the PCB needs to be modified, explain the reason for the modification. In case you cannot proceed with testing, explain what mistake is preventing you from proceeding and how the design could be improved if a second design iteration was allowed. Lastly, to ensure proper visualisation of the results, you are requested to export the waveforms of the oscilloscope using a USB stick. Failing to do so (e.g. taking pictures of the screen) could result in penalty points.
+
+\subsection*{Usage of Voltage Probes}
+\addcontentsline{toc}{subsection}{Usage of Voltage Probes}
+To measure voltages, either grounded or isolated measurements can be made. A grounded measurement is, as the name suggests, a measurement made between a given point and ground. This is different from an isolated measurement, where both nodes are floating and neither of them are connected to ground. Figure \ref{fig:figure4} shows the difference between grounded and isolated measurements. Isolated measurements must be performed using differential probes, in which both terminals are isolated from ground. These probes differ from single-ended probes, which can be used only for grounded measurements. Here, the ground of the instrument should be connected to the ground of your circuit using the ground terminal of the probe. Make sure to connect the probe close to the measurement point, especially if high frequencies are involved. \\
+
+%During the testing, you will be provided with single-ended probes for grounded measurements. A grounded measurement is, as the name suggests, a measurement made between a given point and ground. This is different from an isolated measurement, where both points are floating and neither of them are connected to ground. Isolated measurements make use of differential probes. Figure \ref{fig:figure4} shows the difference between grounded and isolated measurements.
+
+Be careful when connecting the probes to your test points. Make sure the ground connector of the probe is connected to ground at your test point to avoid short circuits. Connect the probes properly before energising the converter, and do not move them until you power it off. When measuring, always verify the attenuation factor of the probe.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.5\textwidth]{gfx/volt_mea.png}
+\caption{Example of grounded and isolated measurements.}
+\label{fig:figure4}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.7\textwidth]{gfx/probes.drawio.pdf}
+\caption{Differential voltage probe (left) and single-ended voltage probe (right).}
+\label{fig:figure5}
+\end{figure}
+
+\subsection*{Soldering}
+\addcontentsline{toc}{subsection}{Soldering}
+A number of soldering stations will be set up in the laboratory for your usage. It is recommended to follow the structure of the report as opposed to solder many components at once, since some tests need to be performed without certain components soldered. After you solder a component, check the continuity with a multimeter to look for unintentional short circuits or poor connections. \\
+
+A quick guide to follow when soldering:
+\begin{itemize}
+    \item For soldering the surface-mounted devices (SMDs), the temperature of the soldering irons should not exceed 380$^\circ$C. It is allowed to set the temperature to a maximum of 400$^\circ$C for soldering larger components on the PCB. This is the absolute maximum temperature, as tips of the iron risk getting damaged if they are too hot
+    \item Regularly clean the tip with brass wool
+    \item Do not push on the tip, as it is possible for them to break
+    \item When soldering SMDs, tweezers can be used to hold the component in place. Avoid bad connections (so-called cold joints) by heating the copper pad of the PCB for a few seconds before applying the solder to it
+    \item When removing a previously soldered component, use tweezers to carefully lift it from the copper pad while heating it up. Pulling on the component can cause the copper pad to detach from the PCB, and the copper trace to get damaged
+    \item Please ensure that the soldering station is tidy and clean for the next user
+\end{itemize}
+
+%\subsection*{Soldering of SMD Components}
+%\addcontentsline{toc}{subsection}{Soldering of SMD Components}
+
+\section*{Implementation of Digital Control}
+\addcontentsline{toc}{section}{Implementation of Digital Control}
+For this part of the report, the given PLECS file Digital\_Control\_Offline.plecs will be used. Compared to the simulation files previously used in the course, the following changes can be observed:
+
+\begin{itemize}
+    \item The generation of PWM signals is now dependent on the primary duty cycle \texttt{Duty\_pri} and a phase shift reference \\
+    \texttt{phi\_timedelay\_ref}, being the output of a proportional-integral control loop.
+    \item The control scheme implements soft start in order to avoid large inrush currents at converter start-up. The duty cycle of the primary side is incrementally increased until the desired value of 0.5 is reached. At this point, the switching of the secondary side switches is enabled.
+    \item Closed loop control of the output voltage is achieved using a proportional-integral control loop that acts on the difference between the meaured output voltage and the reference voltage to produce a phase shift reference. Anti-windup is included to avoid windup of the integral term. This is important due to the needed saturation of the phase shift variable.
+    \item The blocks \texttt{Vin setting} and \texttt{Rload setting} will be used to test the performance of the controller implementation. This is done by changing the input voltage and the load resistance (and thereby the output power) according to the profiles in Fig. \ref{fig:figure3} throughout the simulation. 
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{Figure_1.pdf}
+\caption{Voltage and power profiles for testing the controller implementation.}
+\label{fig:figure3}
+\end{figure}
+
+\subsection{Soft Start Implementation}
+Complete the simulation model in Digital\_Controller\_Offline.plecs by including your own implementation of soft start inside the block \texttt{Soft start + primary side switching}. Include a screen shot of the implementation in the answer box below, as well as simulation results of how your variable \texttt{Duty\_pri} increases at the start of the simulation.
+
+\begin{framed}
+    \begin{figure} [H]
+        \centering
+        \includegraphics[width=0.4\linewidth]{figures/softstart_implementation.png}
+        \caption{Soft Start Implementation Circuit}
+        \label{fig:SoftStartImp}
+    \end{figure}
+
+    \begin{figure} [H]
+        \centering
+        \includegraphics[width=0.75\linewidth]{figures/duty_pri.png}
+        \caption{Ramping of Duty Cycle Due to Soft Start}
+        \label{fig:duty_pri}
+    \end{figure}
+    
+    \begin{figure} [H]
+        \centering
+        \includegraphics[width=0.75\linewidth]{figures/sec_switch_enabled.png}
+        \caption{Plot of when HIGH signal occurs for secondary switch}
+        \label{fig:sec_switch_enabled}
+    \end{figure}
+\end{framed}
+
+\hfill\fbox{\qquad / 2 pt.}
+
+\subsection{Determination of Dead-Time}
+A value of dead-time can be estimated from the data sheets of the switching devices and the gate driver. Referring to \href{https://www.mouser.com/pdfDocs/Infineon-Deadtime_calculation_for_IGBT_modules-ApplicationNotes-v01_10-EN.pdf?srsltid=AfmBOor1jfV899nncEEP0nWzdB0xgbn5NMV2s5397UGYDPYAE5Up0N15}{this application note}, calculate the dead-time for your primary and secondary side switches. As the turn-on and turn-off delays depend on the gate driver design, we ask you to increase the safety margin to 1.5 as opposed to 1.2.
+
+\begin{framed}
+    The formula to calculate control dead time is as follows: 
+    \begin{equation*}
+        t_{dead} = [(t_{d\_off\_max} - t_{d\_on\_min}) + (t_{pdd\_max} - t_{pdd\_min})] \times 1.5
+    \end{equation*}
+    Where:
+    \begin{itemize}
+        \item $t_{d\_off\_max}$ is the maximum turn-off delay time
+        \item $t_{d\_on\_min}$ is minimum turn-on delay time
+        \item $t_{pdd\_max}$ is maximum propagation delay of driver
+        \item $t_{pdd\_min}$ is minimum propagation delay of driver
+        \item 1.5 is the margin of safety
+    \end{itemize}
+    In our design, for both the primary and secondary side we use the Texas instruments UCC27288 gate driver. From this we extract the maximum propagation delay as $30 \; ns$, and the minimum as $16 \;ns$. \\ \\
+    For the primary side, we use the Nexperia PHP18NQ11T, which gives a turn-on delay of $6 \; ns$ and turn-off delay of $18 \; ns$. Subbing into the equation, we get $t_{d,pri} = 39 \; ns$. \\\\
+    For the secondary side, we use the Infineon IRLB8743PBF. For this MOSFET, we have a turn-on delay of $23 \; ns$ and turn-off delay of $25 \; ns$. Subbing into the formula, we get $t_{d,sec} = 24 \; ns$.
+\end{framed}
+
+\fbox{$t_{d,pri} = 39 \quad ns$ } \quad 
+\fbox{$t_{d,sec} = 24 \quad ns $ }
+\hfill\fbox{\qquad / 2 pt.}
+
+\subsection{Digital Control in Open-Loop}
+In your version of Digital\_Controller\_Offline.plecs, enable \texttt{Variable input voltage} and \texttt{Constant load} using the provided blocks, and run the simulation for your converter parameters and $V_{in,min}$. Define your calculated phase shift $\varphi_{vmin}$ in the block \texttt{Generation of time delay (OL/CL setting)}, and run the simulation in open loop. Include a scope capture in the framed box below, and comment on the results. How is the system responding to the variation in input voltage?
+
+\begin{framed}
+    \begin{figure} [H]
+        \centering
+        \includegraphics[width=0.75\linewidth]{figures/open_loop.png}
+        \caption{Open loop circuit response}
+        \label{fig:open_loop}
+    \end{figure}
+
+    As shown, the output voltage responds poorly to changes in input voltage, not at all matching the 9V required by the design. 
+\end{framed}
+
+\hfill\fbox{\qquad / 4 pt.}
+
+\subsection{Digital Control in Closed-Loop}
+You will now implement and run simulations for your digital controller. Enable closed-loop control by toggling the state of the switch inside the block \texttt{Generation of time delay (OL/CL setting)}. Complete the block \texttt{Controller with anti-windup} by providing the missing sampling times inside the zero-order hold blocks, saturation limits, and controller gains $K_p$, and $K_i$. Tune the controller gains until satisfactory performance is achieved, i.e. the output voltage is regulated to the desired level, despite variations in input voltage. As a final test, enable \texttt{Variable load} to check the performance during variable input voltage and variable load. Report the simulation results for the final controller gains, and comment on the results. \\
+
+Note: There are several ways in which the performance of a controller implementation can be evaluated. In this task, we ask you to tune the controller gains so that the output voltage never deviates more than 10\% from the desired value during transients (i.e. at the points when input voltage or output power changes). Between these points, the output voltage should remain stable at the desired level. Clearly show that the requirements have been fulfilled using plots of your simulation results.
+
+\begin{framed}
+    \begin{figure} [H]
+        \centering
+        \includegraphics[width=0.75\linewidth]{figures/closed_loop.png}
+        \caption{Closed Loop Circuit}
+        \label{fig:closed_loop}
+    \end{figure}
+    Output voltage normally hovers between 8.95 to 9.05. At worst, the fluctuation is between 8.50 and 8.90, which is still within 10\% of the desired value of 9V.
+\end{framed}
+\fbox{$t_{ZOH} = 5.88\quad $ \mu s} \quad 
+\fbox{$\text{Lower saturation limit} = 0.5 \quad $ } \quad
+\fbox{$\text{Upper saturation limit} = 0 \quad $ } \\
+\fbox{$K_{p} = 0.1 \quad $ } \quad \fbox{$K_{i} = 800 \quad $ } \quad 
+\hfill\fbox{\qquad / 8 pt.}
+
+\section*{Preliminary Assembly and Testing}
+\addcontentsline{toc}{section}{Preliminary Assembly and Testing}
+Now that the digital controller is tuned and its performance has been tested, it is time to start the commissioning of the converter. In this section of the report, subsystems of the converter are assembled and tested one at a time. This initial assembly and testing do not involve any power transfer from the primary to the secondary side of the circuit. \\
+
+\subsection*{Setting Up the Digital Controller in PLECS}
+\addcontentsline{toc}{subsection}{Setting Up the Digital Controller in PLECS}
+The tests in this section require you to program the digital controller DSP using the provided PLECS model \\ Digital\_Controller\_Online.plecs. Configure it in the following way (settings are found by going to "Coder - Coder Options - Target").
+\begin{itemize}
+    \item Set the target to "TI2833x"
+    \item Set "Step size tolerance" to "Round to closest achievable value" (10\% tolerance band)
+    \item Set "Build configuration" to "Run from RAM"
+    \item Set "Uniflash target configuration" to the path of the file TMS320F28335.ccxml on your laptops
+    \item Finally, go to "Target - External Mode" to set "External Mode" to "Serial"
+\end{itemize}
+
+To program the digital controller, connect it to your laptop using a USB-C cable. Go to "Coder Options - External Mode" and set the target device to the correct COM port. Next, press "Build". \\
+
+To observe ADC readings from the converter, go to "Coder Options - External mode" and press "Connect", followed by "Active autotriggering". Now, scopes and displays in the PLECS model will update in real time. 
+
+\subsection{Verification of Primary Auxiliary Power Supply}
+Solder the main input connector, along with all the components associated with the primary auxiliary power supply. Using the DC power supply (pay attention to the polarity of the connector) and an oscilloscope connected to the test points of interest, verify that the voltages are correctly regulated to 12 V and 3.3 V. Include an oscilloscope capture in the framed box below.
+
+\begin{framed}
+
+\begin{figure} [H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{Q5a.jpeg}
+    \caption{12V on Primary Side}
+    \label{fig:Q5a}
+\end{figure}
+As shown, there is a slight voltage ripple, however, gauging from the voltage scale, this fluctuation is between ~$11.9 \;V$ and $12.1 \;V$, which is acceptable.
+
+\begin{figure} [H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{Q5b.jpeg}
+    \caption{3.3V on Primary Side}
+    \label{fig:Q5b}
+\end{figure}
+
+\end{framed}
+\hfill\fbox{\qquad / 4 pt.}
+
+\subsection{Verification of Primary Sensing Circuit}
+Solder the shunt resistor, and all the components belonging to the primary sensing circuit. In addition, solder the connector for the digital controller. Using the appropriate test points, connect a variable resistor in series with the shunt resistor, i.e. between the shunt resistor and ground on the PCB. This provides a path for the current to flow from the positive terminal to the negative terminal of the DC power supply. Using the variable resistor and the DC power supply, set $V_{in}$ to obtain the rated current for which the shunt resistor was sized. Open Digital\_Controller\_Online.plecs, update the simulation parameters with your values, build the model, and connect to the digital controller. Ensure that the scaling of the incoming ADC signals is correct, and that the expected values of $V_{in}$ and $I_{in}$ are obtained. In the framed box below, show a picture of your measurement set up, and your ADC readings from PLECS. 
+
+\begin{framed}
+\textbf{Insert your figures here. Delete this before writing anything. }
+\end{framed}
+\hfill\fbox{\qquad / 3 pt.}
+
+\subsection{Verification of Primary Side Gate Drivers}
+Solder all components that make up the primary side gate drivers. The actual MOSFETs will be soldered at a later stage. Use the provided PLECS model to generate PWM signals for the primary switches. To do so, the fault thresholds defined in the \texttt{Protection} block may need to be changed, as no PWM signals will be generated as long as the controller is in fault state. In the framed box below, include an oscilloscope capture of the PWM signals received from the digital controller and measure the generated dead-time using cursors. Confirm that the value of dead-time is as expected. In addition, include an oscilloscope capture to show the gate signals of the two low-side devices on the primary side. \\
+
+\begin{framed}
+
+    \begin{figure} [H]
+        \centering
+        \includegraphics[width=0.75\linewidth, angle=180]{Q7a.jpeg}
+        \caption{Oscilloscope Capture of PWM Signals}
+        \label{fig:Q7a}
+    \end{figure}
+
+    \begin{figure} [H]
+        \centering
+        \includegraphics[width=0.75\linewidth]{Q7b.jpeg}
+        \caption{Oscilloscope Capture of Primary Low Side Gate Signals}
+        \label{fig:Q7b}
+    \end{figure}
+Into the PLECS model we inputted the dead-time values calculated in Q2, hence we expect a $39\;ns$ dead-time. As shown, both oscilloscope captures show a lower dead-time, of $33 \; ns$ and $34 \; ns$ respectively. Given that both of these values are similar, comparing the PWM and gate driver signal, this value being lower than that set in the PLECS model is likely to be due to a difference in the calibration between the digital controller and oscilloscope. 
+
+\end{framed}
+\hfill\fbox{\qquad / 6 pt.}
+
+\subsection{Verification of Primary Side MOSFET Operation}
+Solder the primary side MOSFETs, and pay attention to the order of the pins. The heatsinks do not need to be mounted at this point. However, make sure that the height at which the MOSFETs are soldered makes it possible to attach them to the chosen heatsinks later on. With the input voltage set to 30 V, use the test points to measure the drain-source voltages of the low-side MOSFETs. In the framed box below, insert a picture of your oscilloscope capture. Comment on how your chosen value of dead-time is performing. \\
+
+Note: Set the current limit of the DC power supply to 0.1 A. This is to avoid issues with shoot-through in case the chosen value of dead-time is too short. \\
+
+Note 2: A useful application note on MOSFET operation can be found \href{https://www.ti.com/lit/an/slvae38a/slvae38a.pdf?ts=1777535526415}{here}.
+
+\begin{framed}
+
+    \begin{figure} [H]
+        \centering
+        \includegraphics[width=0.75\linewidth]{Q8a.jpeg}
+        \caption{Drain source voltage of MOSFET 2}
+        \label{fig:Q8a}
+    \end{figure}
+    
+    \begin{figure} [H]
+        \centering
+        \includegraphics[width=0.75\linewidth]{Q8b.jpeg}
+        \caption{Drain source voltage of MOSFET 4}
+        \label{fig:Q8b}
+    \end{figure}
+
+    The chosen value of the dead time is performing well, as shown by both MOSFET 2 and 4 having a drain-source voltage drop of $29.20 \; V$ and $31.20 \; V$ respectively, which is close to the expected value of $30 \; V$.
+    
+\end{framed}
+\hfill\fbox{\qquad / 6 pt.}
+
+\subsection{Verification of Inductor Over-Current Circuit}
+The inductor over-current circuit will be tested in a similar way to Q6. Start by soldering all components related to the protective circuit, including the three LEDs that are connected to the digital controller outputs. Connect a variable resistor in series with the shunt resistor for the measurement. Determine the necessary input voltage to obtain the peak current used for the sizing of the shunt resistor in Report 3. The PWM signals in the PLECS model will need to be altered to have a consistent current loop, as switch 4 (refer to Fig \ref{fig:figure2}) needs to be gated on for the entire test, while the other switches should be gated off. Once the peak current is obtained, tune both potentiometers at the same time to trigger the over-current protection. This should turn on the red LED on the PCB. In the framed box below, include a picture of the measurement set up, and state the current threshold at which the protection is triggered.\\
+
+Note: Given the test set-up, it is not possible to obtain a negative current through the shunt resistor with which the second potentiometer can be tuned. To overcome this limitation, we ask you to tune the potentiometers to approximately the same resistance value. 
+
+\begin{framed}
+    \begin{figure} [H]
+        \centering
+        \includegraphics[angle=-90,width=0.5\linewidth]{Q9a.jpeg}
+        \caption{Measurement Setup}
+        \label{fig:Q9a}
+    \end{figure}
+    
+    \begin{figure} [H]
+        \centering
+        \includegraphics[width=0.75\linewidth]{9b.jpeg}
+        \caption{PLECS Parameters}
+        \label{fig:Q9b}
+    \end{figure}
+
+    As shown in the test setup, both LEDs are active when the current is in the expected range. From the previous assignment, it was calculated that the alert current threshold was $4.9 \; V$, and we found that the over-current detection triggered at $4.7 \; V$, which is close to the theoretical value.
+    
+\end{framed}
+\fbox{$I_{th} = 4.7 \quad A $ } \quad
+\hfill\fbox{\qquad / 3 pt.}
+
+\subsection{Verification of Discharge Resistor}
+Solder the input capacitors, and the discharge resistor. Ensure that the polarity of any electrolytic capacitor used is respected. Using the DC power supply and an oscilloscope connected to the relevant test points, capture the discharging waveform similarly to the dummy picture below. Report the time it takes for the capacitors to discharge, and comment on the results. \\
+
+Note: Consider using the "ROLL" setting to capture the discharging waveform on the oscilloscope. It can be found under "Horizontal - Menu - Time base" by changing from "YT" to "ROLL".
+
+\begin{framed}
+    \begin{figure} [H]
+        \centering
+        \includegraphics[width=0.75\linewidth]{Q10.jpeg}
+        \caption{Waveform of discharge resistor}
+        \label{fig:Q10}
+    \end{figure}
+
+    The results show the input capacitor discharges in $9.56 \; s$. Using the time constant formula $\tau = RC$, and the values calculated in previous assignments for the discharge resistor and input capacitor, we estimate this decay time to be $21.49 \; s$, which is significantly different to the measured value. Possible explanations could be that due to the scaling of the oscilloscope, it is hard to read when the capacitor has actually fully discharged, meaning there exists human measurement error. Additionally, the resistor and capacitor may have actual values which differ from the theoretical value. 
+\end{framed}
+\hfill\fbox{\qquad / 5 pt.}
+
+\subsection{Verification of Secondary Auxiliary Power Supply}
+As the correct operation of the subsystems on the primary side have now been verified, it is time to verify the corresponding subsystems on the secondary side. Omitting the DC blocking capacitors, inductor, and transformer for now, 18 V will be supplied to the auxiliary circuit of the secondary side using the appropriate test point and the DC power supply. Note that the primary side does not need to be energised for this part of the report. Solder the output connector, along with all components associated with the secondary auxiliary power supply. Using a DC power supply and an oscilloscope connected to the test points of interest, verify that the voltages are correctly regulated to 12 V and 3.3 V. Please include your own oscilloscope captures in place of the dummy figure.
+
+\begin{framed}
+
+\begin{figure} [H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{Q11a.jpeg}
+    \caption{12V on Secondary Side}
+    \label{fig:Q11a}
+\end{figure}
+
+\begin{figure} [H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{Q11b.jpeg}
+    \caption{3.3V on Secondary Side}
+    \label{fig:Q11b}
+\end{figure}
+
+\end{framed}
+\hfill\fbox{\qquad / 4 pt.}
+
+\subsection{Verification of Secondary Sensing Circuit}
+Solder the shunt resistor used for the DC current measurement on the secondary side, along with all components belonging to the secondary sensing circuits. Using the appropriate test points, connect a variable resistor in series with the shunt resistor, thereby providing a path for the current to flow from $V_{out}$ to ground. Using the resistor value and DC power supply, set $V_{out}$ to obtain the rated current for which the shunt resistor was sized. Ensure that the scaling of the incoming ADC signals are correct, and that the expected values of $V_{out}$ and $I_{out}$ are obtained. In the framed box below, show a picture of your measurement set up, and your ADC readings from PLECS. 
+
+\begin{framed}
+\textbf{Insert your figures below. Delete this before writing anything. }
+\end{framed}
+\hfill\fbox{\qquad / 3 pt.}
+
+\subsection{Verification of Secondary Side Gate Drivers}
+Solder all components that make up the secondary side gate drivers. The actual MOSFETs will be soldered at a later stage. Use the PLECS model to generate PWM signals for the secondary side. To do so, the fault thresholds defined in the \texttt{Protection} block may need to be changed. In the framed box below, include an oscilloscope capture of the PWM signals received from the digital controller and measure the generated dead-time using cursors. Confirm that the value of dead-time is as expected. In addition, include an oscilloscope capture to show the gate signals of the two low-side devices on the secondary side. Finally, provide an oscilloscope capture showing the phase shift between PWM signals on the primary and those of the secondary. Does it correspond to the desired value? \\
+
+Note: The provided PLECS model includes the option to manually set the phase shift, rather than using the output of the closed-loop control. This setting is found in the block \texttt{Generation fo time delay (pu)}. 
+
+\begin{framed}
+    \begin{figure} [H]
+        \centering
+        \includegraphics[angle=180, width=0.75\linewidth]{13a.jpeg}
+        \caption{Dead time for PWM Signals}
+        \label{fig:Q13a}
+    \end{figure}
+
+    \begin{figure} [H]
+        \centering
+        \includegraphics[angle=180, width=0.75\linewidth]{13b.jpeg}
+        \caption{Dead time for Secondary Side Low Side MOSFETs}
+        \label{fig:Q13b}
+    \end{figure}
+
+    For the secondary side, we set $24 \; ns$ as the PWM input signal. The PWM measures directly an $18.80\; ns $ deadtime. Similar to the primary side, this is $6 \; ns $ short of the set time, again likely due to a calibration misalignment between the digital controller and oscilloscope. The $32.40 \; ns$ dead time for the low-side MOSFETs is higher than the set value, likely due to propagation delays of that specific gate driver. Regardless, as will be shown in part 14, this did not affect MOSFET operation.
+
+    \begin{figure} [H]
+        \centering
+        \includegraphics[width=0.75\linewidth]{13c.jpeg}
+        \caption{Phase Shift Between Primary and Secondary Side}
+        \label{fig:Q13c}
+    \end{figure}
+
+    We measure a $500 \; ns$ phase shift, with an input voltage of $30\; V$. Applying the formula $\varphi = \frac{2 \pi \varphi_s}{T}$, we find that this phase shift is equivalent to a 0.53 radian phase shift. This is nearly equivalent to the calculated phase shift for an input voltage of $30 \; V$, of 0.52 radians, indicating the circuit is functioning as expected. 
+    
+\end{framed}
+\hfill\fbox{\qquad / 6 pt.}
+
+\subsection{Verification of Secondary Side MOSFET Operation}
+Solder the secondary side MOSFETs, and pay attention to the order of the pins. The heatsinks do not need to be mounted at this point. However, make sure that the height at which the MOSFETs are soldered makes it possible to attach them to the chosen heatsinks later on. With the output voltage set to the desired level, use the test points to measure the drain-source voltages of the low-side MOSFETs. In the framed box below, insert a picture of your oscilloscope capture. Comment on how your chosen value of dead-time is performing. \\
+
+Note: Set the current limit of the DC power supply to 0.1 A. This is to avoid issues with shoot-through in case the chosen value of dead-time is too short.
+
+\begin{framed}
+    \begin{figure} [H]
+        \centering
+        \includegraphics[width=1\linewidth]{Q14.jpeg}
+        \caption{Drain Source Voltages of Secondary Side MOSFETs}
+        \label{fig:Q14}
+    \end{figure}
+
+    The oscilloscope shows that the drain-source voltage drop is ~ $11 \; V$, which is higher than the expected 9V drop, equivalent to the output voltage for our converter.  However, there is some level of oscillation, but this is substantially reduced from when I ran this test the first time having forgotten to solder the output capacitors, showing that they work affectively to attenuate oscillation. The additional voltage likely stems from parasitic inductance, coming from the MOSFETs and output capacitors, as the quickly switching current induces additional voltage according to $V = L \frac{dI}{dt}$.
+\end{framed}
+\hfill\fbox{\qquad / 6 pt.}
+
+\section*{Completing the Circuit and Open-Loop Operation}
+\addcontentsline{toc}{section}{Completing the Circuit and Open-Loop Operation}
+
+\subsection{Final Assembly of Converter}
+Solder the inductor, DC blocking capacitors, transformer, diode rectifier, and Zener diode. The Zener diode needs to be soldered (respecting the polarity) across the output pins of the diode rectifer to protect the linear voltage regulator against over-voltages. Attach the MOSFETs to heatsinks according to your design, not forgetting the TIM sheet. In the framed box below, include a picture of your converter with all components soldered.
+
+\begin{framed}
+    \begin{figure} [H]
+        \centering
+        \includegraphics[angle=-90,width=0.75\linewidth]{Q15.jpeg}
+        \caption{Assembled Converter}
+        \label{fig:Q15}
+    \end{figure}
+\end{framed}
+\hfill\fbox{\qquad / 3 pt.}
+
+\subsection{Testing of Over-Voltage and Over-Current Protection}
+
+To ensure that the implemented protection works as intended, the detection of over-voltage and over-current will be tested. The digital controller is made to stop PWM as soon as fault state is entered, meaning that any triggering of over-voltage or over-current is visible by monitoring the PWM signals received from the controller. \\
+
+Validate the activation of over-voltage protection for the primary side by setting the trigger threshold to a value lower than the intended threshold value. Measure any of the primary side PWM signals received from the digital controller, as well as the input voltage. Report the oscilloscope capture at the point when the over-voltage protection triggers. Also, measure the input voltage level at this point using cursors. Repeat the procedure to validate the correct operation of the over-current detection. \\
+
+In the framed box below, insert the oscilloscope captures that show the activation of over-voltage and over-current protection on the primary and secondary side. 
+Make sure to explain how the tests were carried out, for instance by stating what the threshold values were set to. 
+
+Note: To trigger the oscilloscope at the point where the PWM signal is stopped by the digital controller, consider using the trigger type called "Timeout". 
+
+\begin{framed}
+\textbf{Dummy figures are given below. Update it with your results. Delete this before writing anything. }
+
+\begin{center}
+	\includegraphics[scale=0.5]{gfx/ov_fault.png}
+    \captionof{figure}{[Your caption]}
+\end{center}
+
+\begin{center}
+	\includegraphics[scale=0.5]{gfx/oc_fault.png}
+    \captionof{figure}{[Your caption]}
+\end{center}
+
+\end{framed}
+\hfill\fbox{\qquad / 6 pt.}
+
+\subsection{Testing of Soft Start Implementation}
+
+An implementation of soft start is already included in the provided PLECS model. Verify its correct operation by using an oscilloscope to measure a PWM signal at converter start up, together with the drain-source voltage of one of the primary side switches. Insert your oscilloscope capture, and comment on the results in the framed box below. How come the drain-source voltage only appears after a number of switching cycles?
+
+\begin{framed}
+\textbf{A dummy figure is given below. Update it with your results. Delete this before writing anything. }
+
+\begin{center}
+	\includegraphics[scale=0.5]{gfx/soft_start.png}
+    \captionof{figure}{[Your caption]}
+\end{center}
+
+\end{framed}
+\hfill\fbox{\qquad / 6 pt.}
+
+\subsection{Thermal Measurement at the Nominal Operating Point} 
+
+Before proceeding with the test of the full converter, it is important to ensure that it is not becoming excessively hot during operation. This is done by measuring the temperature at the nominal operating point. Connect the active load to the output connector (respecting the polarity) and set it to constant resistance mode (CR). The resistance should be sized according to your desired output voltage and a nominal power of 50 W. In the PLECS model, restore any changes previously made to bypass the protection. Set the fault threshold values to the appropriate values for your converter, keeping in mind the maximum values that can be read by your ADC. Ensure that the converter is run in open-loop by checking the state of the variable \texttt{PhiDebugEnabled}. In the same block, you will update the manual entry of phase shift until your desired output voltage is achieved, with $V_{in}$ set to 50 V. \\
+
+Let the converter run for 10 minutes. With the thermal camera, measure the temperature of the components on the PCB. Include the captured thermal image in your answer, identify the component(s) with the highest temperature(s) and explain why exactly this is the case. Give an example of how the design could have been adapted to reduce the maximum measured temperature.
+
+\begin{framed}
+
+\textbf{A dummy figure is given below, exchange it with the one you obtained with the thermal camera. \\ Delete this before writing anything. }
+\begin{center}
+	\includegraphics[scale=1]{Thermal_Camera_Template.jpg}
+    \captionof{figure}{Thermal image of a flyback converter.}
+    \label{fig:Thermal}
+\end{center}
+
+\end{framed}
+
+\fbox{$T_{max} = \quad $ } \quad 
+\hfill\fbox{\qquad / 12 pt.}
+
+\subsection{Open-Loop Test}
+It is now time to test the full converter, using the theoretically calculated values of phase shift $\varphi$ from Report 1 for the three values of input voltage considered. The set up and PLECS model remain the same as in the previous test. However, now you will update the manual entry of phase shift to the values that were previously calculated, and measure the resulting output voltage. \\
+
+Use the oscilloscope to measure the input and output voltage at the test points. Record results for each of the previously calculated values of $\varphi$, including oscilloscope captures, and comment on the results. \\
+
+%Note: You will need to reprogram the controller each time you wish to change the value of phase shift $\varphi$ in PLECS.
+
+\begin{framed}
+\textbf{Include oscilloscope captures here. Delete this before writing anything. }
+\end{framed}
+\fbox{$R_{load} = \quad $ } \\
+For minimum input voltage: \fbox{$V_{out} = \quad $ } \quad \fbox{$I_{out} = \quad $ } \quad \fbox{$\varphi_{test} = \quad $ }\\
+For nominal input voltage: \fbox{$V_{out} = \quad $ } \quad \fbox{$I_{out} = \quad $ } \quad \fbox{$\varphi_{test} = \quad $ }\\
+For maximum input voltage: \fbox{$V_{out} = \quad $ } \quad \fbox{$I_{out} = \quad $ } \quad \fbox{$\varphi_{test} = \quad $ } \quad
+\hfill\fbox{\qquad / 12 pt.}
+
+\section*{Closed-Loop Operation}
+\addcontentsline{toc}{section}{Closed-Loop Operation}
+
+\subsection{Testing the Closed-Loop Control}
+Enable closed-loop control by toggling the state of \texttt{PhiDebugEnabled}. Set the controller gains to those found during offline simulation. Use the active load in the same configuration as in the previous question. Step the input voltage from 60 V, eventually down to 30 V, and observe how the phase shift reference changes as a result of the closed-loop control. Include oscilloscope captures of input and output voltage as before, and comment on the results.
+
+\begin{framed}
+\textbf{Include oscilloscope captures here. Delete this before writing anything. }
+\end{framed}
+\fbox{$R_{load} = \quad $ } \\
+For maximum input voltage: \fbox{$V_{out} = \quad $ } \quad \fbox{$I_{out} = \quad $ } \quad \fbox{$\varphi_{ref} = \quad $ }\\
+For nominal input voltage: \fbox{$V_{out} = \quad $ } \quad \fbox{$I_{out} = \quad $ } \quad \fbox{$\varphi_{ref} = \quad $ }\\
+For minimum input voltage: \fbox{$V_{out} = \quad $ } \quad \fbox{$I_{out} = \quad $ } \quad \fbox{$\varphi_{ref} = \quad $ } \quad
+\hfill\fbox{\qquad / 12 pt.}
+
+\section*{Efficiency Measurements}
+\addcontentsline{toc}{section}{Efficiency Measurements}
+
+Once the correct operation of the converter has been verified, it is possible to evaluate its energetic performance. \\
+
+Disable and turn off the primary side power supply and the secondary side active load. Connect the power analyzer in a way to measure the following variables: 
+\begin{itemize}
+    \item primary side voltage (from the input side positive terminal to the input side GND) - to be connected to the voltmeter terminals of Phase 2 of the power analyzer;
+    \item primary side current (flowing from the power supply towards the converter) - to be connected to the ammeter terminals of Phase 2 of the power analyzer;
+    \item secondary side voltage (from the output side positive terminal to the output side GND) - to be connected to the voltmeter terminals of Phase 1 of the power analyzer;
+    \item secondary side current (flowing from the converter towards the active load) - to be connected to the ammeter terminals of Phase 1 of the power analyzer. \\
+\end{itemize}
+
+Turn on the power analyzer. Set the coupling to "dc" and add the measurement of the efficiency as "phase/next phase". Set the display in "three-phase mode". The converter output variables and the energetic efficiency can be read from the "Phase 1" column, while the converter input variables can be read from the "Phase 2" column of the display. Discard the reading displayed in the "Phase 3" column.
+
+\subsection{Efficiency Plot} 
+
+Turn on the primary side power supply and the secondary side active load. The active load will be set to CR mode, and the resistance will be adapted based on the desired $P_{out}$ for the test. Let the controller operate in closed-loop as before, to ensure that the output voltage will be regulated to the desired level during the test. Fill in the table below with the efficiency measurements and the listed operating conditions. Then, include an efficiency plot of your results, and comment on the findings. Include pictures of the measurement set up. \\
+
+In addition, suggest a way to modify the design in a way that reduces the losses and improves the efficiency of the converter.
+
+\begin{framed}
+
+\textbf{ Fill in the table and graph below. Use two decimal places for the efficiency measurements. Delete this before writing anything.}
+
+\begin{table}[H]
+\caption{Efficiency Measurements.}
+\centering
+\begin{tabular}{|c|c|c|c|c|}
+\hline
+$U_{in} \, (\downarrow)$ \quad $P_{out} \, (\rightarrow)$ & \SI{20}{\watt} & \SI{30}{\watt} & \SI{40}{\watt} & \SI{50}{\watt} \\ \hline
+\SI{30}{\volt}  &   *\%    &    *\%   &     *\%  &  *\%         \\ \hline
+\SI{50}{\volt}  &   *\%    &    *\%   &     *\%  &  *\%         \\ \hline
+\SI{60}{\volt}  &   *\%    &    *\%   &     *\%  &  *\%         \\ \hline
+\end{tabular}
+\end{table}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[
+    xmin = 15, xmax = 55,
+    ymin = 65, ymax = 85,
+    xtick distance = 5,
+    ytick distance = 5,
+    title={\textbf{Efficiency Plot}},
+    xlabel={Output Power - $P_{out}$ [W] },
+    ylabel={Efficiency - [\%] },
+    grid = both,
+    minor tick num = 1,
+    major grid style = {lightgray},
+    minor grid style = {lightgray!25},
+    width = 0.7\textwidth,
+    height = 0.5\textwidth,
+    legend cell align = {left},
+    legend pos = north west
+]
+ 
+\addplot[ color=blue, mark=*, ]
+    coordinates{ (20, 73)(30, 74)(40, 75)(50, 74) };
+
+\addplot[ color=red, mark=*, ]
+    coordinates{ (20, 74)(30, 75)(40, 76)(50, 75) };
+
+\addplot[ color=orange, mark=*, ]
+    coordinates{ (20, 72)(30, 73)(40, 74)(50, 72) };
+ 
+\legend{ $U_{in} = \SI{30}{\volt}$, $U_{in} = \SI{50}{\volt}$, $U_{in} = \SI{60}{\volt}$}
+ 
+\end{axis}
+\end{tikzpicture}
+\end{center}
+
+\end{framed}
+
+\hfill\fbox{\qquad / 12 pt.}
+
+
+\end{document}

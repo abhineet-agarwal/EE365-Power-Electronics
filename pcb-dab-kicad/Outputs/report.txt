@@ -1,0 +1,13 @@
+Info: X scale constrained.
+Info: Y scale constrained.
+Plotted to '/Users/abhineet/Desktop/EPFL/PE/PE-EPFL-KiCAD/Outputs/DAB_Template4Students-Top Layer.gbr'.
+Plotted to '/Users/abhineet/Desktop/EPFL/PE/PE-EPFL-KiCAD/Outputs/DAB_Template4Students-Bottom Layer.gbr'.
+Plotted to '/Users/abhineet/Desktop/EPFL/PE/PE-EPFL-KiCAD/Outputs/DAB_Template4Students-Top Paste.gbr'.
+Plotted to '/Users/abhineet/Desktop/EPFL/PE/PE-EPFL-KiCAD/Outputs/DAB_Template4Students-Bottom Paste.gbr'.
+Plotted to '/Users/abhineet/Desktop/EPFL/PE/PE-EPFL-KiCAD/Outputs/DAB_Template4Students-Top Overlay.gbr'.
+Plotted to '/Users/abhineet/Desktop/EPFL/PE/PE-EPFL-KiCAD/Outputs/DAB_Template4Students-Bottom Overlay.gbr'.
+Plotted to '/Users/abhineet/Desktop/EPFL/PE/PE-EPFL-KiCAD/Outputs/DAB_Template4Students-Top Solder.gbr'.
+Plotted to '/Users/abhineet/Desktop/EPFL/PE/PE-EPFL-KiCAD/Outputs/DAB_Template4Students-Bottom Solder.gbr'.
+Plotted to '/Users/abhineet/Desktop/EPFL/PE/PE-EPFL-KiCAD/Outputs/DAB_Template4Students-Edge_Cuts.gbr'.
+Created Gerber job file '/Users/abhineet/Desktop/EPFL/PE/PE-EPFL-KiCAD/Outputs/DAB_Template4Students-job.gbrjob'.
+Info: Done.

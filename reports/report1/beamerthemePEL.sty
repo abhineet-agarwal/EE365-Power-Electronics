@@ -1,0 +1,412 @@
+% Optional section separator frame
+\newif\ifsectionsep
+\sectionsepfalse
+\DeclareOptionBeamer{sectionsep}{\sectionseptrue}
+
+% Optional titlepage at end of presentation
+\newif\iftitleback
+\titlebackfalse
+\DeclareOptionBeamer{titleback}{\titlebacktrue}
+
+% Optional tocframe
+\newif\iftocframe
+\tocframefalse
+\DeclareOptionBeamer{tocframe}{\tocframetrue}
+
+% Optional multicol toc
+\newif\ifmulticoltoc
+\multicoltocfalse
+\DeclareOptionBeamer{multicoltoc}{\multicoltoctrue}
+
+\ProcessOptionsBeamer
+
+% Packages
+\RequirePackage{xcolor}
+\RequirePackage{amsmath}
+\RequirePackage{amsfonts}
+\RequirePackage{amssymb}
+\RequirePackage{xfrac}
+\RequirePackage{mathtools}
+\RequirePackage[text-rm]{siunitx}
+\RequirePackage{graphicx}
+\RequirePackage{multirow}
+\RequirePackage{multicol}
+\RequirePackage{array}
+\RequirePackage{booktabs}
+\RequirePackage{tikz,circuitikz}
+\usetikzlibrary{patterns,calc,mindmap,trees}
+\usetikzlibrary{backgrounds}
+\RequirePackage{xifthen}
+\RequirePackage{physics}
+\RequirePackage{textcase}
+\RequirePackage{etoolbox} % for \AfterEndPreamble{
+
+\graphicspath{{gfx/}}    % Put all images in this directory. Avoids clutter.
+\RequirePackage[compatibility=false]{caption}
+\captionsetup[table]{justification=centering,singlelinecheck=false,labelfont={color=grayd,bf},font=small,belowskip=5pt,labelsep=quad,position=top}
+\captionsetup[figure]{justification=centering,singlelinecheck=false,labelfont={color=grayd,bf},font=small,aboveskip=5pt,labelsep=quad,labelformat=simple}
+%\captionsetup[subfigure]{font=footnotesize,labelfont={color=black},labelformat=parens}
+%\RequirePackage[caption=false,font=footnotesize,labelfont=normalfont,singlelinecheck=true]{subfig}
+
+\RequirePackage{csquotes}
+\RequirePackage[citestyle = numeric-verb, style = numeric-verb, sorting = none, language = american, abbreviate = true, doi = false, isbn = false, backend = biber]{biblatex}
+\renewbibmacro{in:}{}
+\renewcommand*{\bibfont}{\scriptsize}
+
+% Fonts
+\usefonttheme{professionalfonts} % roman math
+
+\RequirePackage{mathspec} % implies xelatex!
+\RequirePackage{fontspec}
+\RequirePackage{ifplatform}
+\RequirePackage[sfdefault,light,condensed]{roboto}
+\RequirePackage[cal=cm]{mathalfa}
+\ifwindows
+  \setmainfont[Ligatures=TeX,ItalicFont=RobotoCondensed-LightItalic,BoldFont=RobotoCondensed-Bold,BoldItalicFont=RobotoCondensed-BoldItalic]{RobotoCondensed-Light}
+  \setsansfont[Ligatures=TeX,ItalicFont=RobotoCondensed-LightItalic,BoldFont=RobotoCondensed-Bold,BoldItalicFont=RobotoCondensed-BoldItalic]{RobotoCondensed-Light}
+  \setmonofont[Scale=.9]{RobotoMono-Light}
+  \setmathfont(Greek,Digits,Latin){RobotoCondensed-Light}
+  \setmathrm[ItalicFont=RobotoCondensed-LightItalic,BoldFont=RobotoCondensed-Regular,BoldItalicFont=RobotoCondensed-Italic]{RobotoCondensed-Light}
+\else
+  \setmainfont[BoldFont=Roboto Condensed Bold, BoldItalicFont=Roboto Condensed Bold Italic,ItalicFont=Roboto Condensed Light Italic,Ligatures=TeX]{Roboto Condensed Light}
+  \setsansfont[BoldFont=Roboto Condensed Bold, BoldItalicFont=Roboto Condensed Bold Italic,ItalicFont=Roboto Condensed Light Italic,Ligatures=TeX]{Roboto Condensed Light}
+  \setmonofont[Scale=.9]{Roboto Mono Light} 
+  \setmathfont(Greek,Digits,Latin){Roboto Condensed Light}
+  \setmathrm[ItalicFont=Roboto Condensed Light Italic,BoldFont=Roboto Condensed,BoldItalicFont=Roboto Condensed Italic]{Roboto Condensed Light}
+\fi
+\RequirePackage[normalweight=Light,largedelims=true]{mdsymbol}
+
+\mode<presentation>
+
+% Beamer theme
+\setbeamertemplate{itemize items}[triangle]
+%\setbeamertemplate{itemize item}{\tiny\raise.3ex\hbox{\donotcoloroutermaths$\blacksquare$}}
+%\setbeamertemplate{itemize subitem}{\small\raise.2ex\hbox{\donotcoloroutermaths$\bullet$}}
+%\setbeamertemplate{itemize subsubitem}{\small\raise.1ex\hbox{\donotcoloroutermaths$\circ$}}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{bibliography item}[text]
+\useoutertheme{infolines}
+
+\setbeamertemplate{headline}{}
+
+\setbeamersize{text margin left=15pt,text margin right=15pt}
+
+\newcommand{\myevent}[1]{#1}
+\newcommand{\myeventlogo}[1]{#1}
+\newcommand\myempty{}
+
+\setbeamertemplate{footline}{
+  \leavevmode%
+  \hbox{%
+    \begin{beamercolorbox}[wd=.333333\paperwidth,ht=6ex,leftskip=.1cm]{author in head/foot}
+      \includegraphics[height=6ex]{EPFL_logo}
+      %\includegraphics[height=6ex]{PEL_logo}
+      \hspace{.2cm}
+      \vbox to6ex{\vfil\hbox{%
+        \usebeamerfont{footline}\usebeamercolor[fg]{footline}%
+        \ifx\myevent\empty
+        \else
+          \textbf{\myevent}
+        \fi%
+      }\vfil}%
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.333333\paperwidth,center]{author in head/foot}
+       \vbox to6ex{\vfil\hbox{%
+         \usebeamerfont{footline}%
+         \color{grayb}{\insertdate}%
+       }\vfil}%
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.333333\paperwidth,right,rightskip=.2cm]{author in head/foot}
+      \vbox to6ex{\vfil\hbox{%
+        \usebeamerfont{footline}%
+        \usebeamercolor[fg]{footline}%
+        \textbf{\insertshortinstitute\ }\color{grayb}{| \insertframenumber\ of \inserttotalframenumber}%
+      }\vfil}%
+    \end{beamercolorbox}
+  }
+  \vspace{0.1cm}%
+}
+
+% Normal title page.
+\setbeamertemplate{title page}
+{
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[font=\fontsize{26}{24}\bfseries,text width=9cm] at ($(current page.center)+(-3,2.5)$) {\uppercase\expandafter{\inserttitle}};
+    \node[anchor=east,align=right,text width=10cm] (author) at ($(current page.east)+(-.5,0)$) {\usebeamerfont{author}\insertauthor};
+    \node[grayd,anchor=east,align=right,text width=10cm,below of=author,node distance=5ex] {\insertinstitute};
+    \node[anchor=south west,inner sep=2pt,fill=white,shift={(.1,.1)}] at (current page.south west) {\includegraphics[height=1cm]{EPFL_logo.pdf}};
+    \node[anchor=south east,inner sep=2pt,fill=white,shift={(-.1,.1)}] at (current page.south east) {\includegraphics[height=1cm]{PEL_logo.pdf}};
+      \node[anchor=north east,inner sep=2pt,shift={(-.1,-.1)}] at (current page.north east) {\ifx\myeventlogo\myempty\else\includegraphics[height=1cm,keepaspectratio]{\myeventlogo}\fi};
+    \begin{pgfonlayer}{background}
+      \node[anchor=south,inner sep=0pt] at (current page.south) {\includegraphics[width=\paperwidth,height=.35\paperheight]{EPFL_wide.jpg}};
+    \end{pgfonlayer}
+  \end{tikzpicture}
+}
+\makeatother
+
+% Frametitle
+\setbeamertemplate{frametitle}{% 
+  \nointerlineskip
+  \begin{beamercolorbox}[wd=\paperwidth,ht=4ex,left]{frametitle}% 
+    \vbox to4ex{\vfil\hbox{%
+      \hspace*{2ex}\usebeamerfont{frametitle}\strut\expandafter\uppercase\expandafter{\insertframetitle}\strut%
+    }\vfil}%
+  \end{beamercolorbox}
+  
+  \begin{tikzpicture}[remember picture,overlay]%
+    \fill[pattern=north east lines] ([yshift=-4ex]current page.north west) rectangle ([yshift=-3.5ex]current page.north east);
+  \end{tikzpicture}%
+}
+
+% Make Sectionhead uppercase
+\newcommand{\insertsectionHEAD}{%
+  \expandafter\insertsectionHEADaux\insertsectionhead}
+  \newcommand{\insertsectionHEADaux}[3]{\MakeTextUppercase{#3}
+}
+
+% Make Subsectionhead uppercase
+\newcommand{\insertsubsectionHEAD}{%
+  \expandafter\insertsubsectionHEADaux\insertsubsectionhead}
+  \newcommand{\insertsubsectionHEADaux}[3]{\MakeTextUppercase{#3}
+}
+
+% Sepframe option code
+%\AtBeginSection[]{
+%  \begin{frame}[noframenumbering,c,plain]
+    %\begin{tikzpicture}[remember picture,overlay]
+    %  \node[font=\sffamily\huge\bfseries\color{grayd},text width=10cm,text badly centered] at (current page.center) {\uppercase\expandafter{#1}};
+    %\end{tikzpicture}
+%    {\usebeamerfont{frametitle}\strut\MakeUppercase{\insertsection}\strut}
+
+%    \tableofcontents[currentsection]
+%  \end{frame}
+%}
+
+%\setbeamertemplate{subsection in toc}{
+%  \leavevmode\leftskip=2ex%
+%  \llap{%
+%      \begin{tikzpicture}[remember picture,overlay]
+%        \draw (-1,1) |- +(2ex,-1ex);
+%      \end{tikzpicture}
+%  }%
+%  \inserttocsubsection\par
+%  %\par
+%}
+
+%\usepackage{etoolbox}
+%\usepackage{totcount}
+
+%\newcounter{totalsubsection}
+%\regtotcounter{totalsubsection}
+
+%\AtBeginDocument{%
+%    \pretocmd{\subsection}{\refstepcounter{totalsubsection}}{\typeout{Yes, prepending was successful}}{\typeout{No, prepending was not it was successful}}%
+%}%
+
+\ifsectionsep
+  \AtBeginSection[]
+  {
+    %\begin{frame}[noframenumbering,plain]
+    %  \begin{tikzpicture}[remember picture,overlay]
+    %    \node[font=\sffamily\huge\bfseries,text width=10cm,text badly centered] at (current page.center) {\insertsectionHEAD};
+    %  \end{tikzpicture}
+    %\end{frame}
+    %\setcounter{totalsubsection}{0}
+    \ifnumcomp{\value{section}}{=}{1}{}{
+      \begin{frame}[c]{Progress}
+        \tableofcontents
+        [
+            currentsection,
+            sectionstyle=show/hide,
+            currentsubsection,
+            subsectionstyle=show/show/hide
+        ]
+        %\centering
+        %\begin{tikzpicture}[mindmap, concept color=blue!50!black, text=white]
+        %  \tikzstyle{level 1 concept}+=[sibling angle=360/\number\totvalue{totalsubsection},level distance = 33mm]
+        %  \node[concept,scale=0.8] {\inserttitle}
+        %      [clockwise from=135]
+        %      child [concept color=lime] foreach \i in {1,...,\number\totvalue{totalsubsection}}{
+        %  node[concept,scale=0.8]{\tableofcontents[currentsection,subsection={\i}]}  
+        %      };
+        %\end{tikzpicture}
+      \end{frame}
+    }
+  }
+\fi%
+
+% Tocframe option code
+\AfterEndPreamble{
+  \iftocframe
+    \ifmulticoltoc
+      \begin{frame}[c, plain]
+        \maketitle
+      \end{frame}
+      \begin{frame}{Outline}
+        \begin{multicols}{2}
+          \tableofcontents
+        \end{multicols}
+      \end{frame}
+      \else
+      \begin{frame}[c, plain]
+        \maketitle
+      \end{frame}
+      \begin{frame}{Outline}
+        \tableofcontents
+      \end{frame}
+      \fi%
+  \else
+    \begin{frame}[c, plain]
+      \maketitle
+    \end{frame}
+  \fi%
+}
+
+% Titleback option code
+\iftitleback
+  \AtEndDocument{
+    \begin{frame}[c, plain]
+      \maketitle
+    \end{frame}
+  }
+\fi%
+
+\setbeamertemplate{blocks}[rounded]
+\setbeamertemplate{caption}[numbered]
+
+% hack to get rid on unuseful vertical space between frametitle and frame text
+\makeatletter
+\define@key{beamerframe}{t}[true]{% top
+  %\beamer@frametopskip=5pt %<-- was: .2cm plus .5\paperheight\relax%
+  \beamer@frametopskip=-1.5ex
+  \beamer@framebottomskip=0pt plus 1fill\relax%
+  \beamer@frametopskipautobreak=\beamer@frametopskip\relax%
+  \beamer@framebottomskipautobreak=\beamer@framebottomskip\relax%
+  \def\beamer@initfirstlineunskip{%
+    \def\beamer@firstlineitemizeunskip{%
+      \vskip-\partopsep\vskip-\topsep\vskip-\parskip%
+      \global\let\beamer@firstlineitemizeunskip=\relax}%
+    \everypar{\global\let\beamer@firstlineitemizeunskip=\relax}}
+}
+\makeatother
+
+% EPFL colors
+\definecolor{redlogo}{HTML}{E2001A}
+\definecolor{redb}{HTML}{AE0010}
+\definecolor{redm}{HTML}{7E000C}
+\definecolor{redd}{HTML}{5D0009}
+\definecolor{orangeb}{HTML}{EA5E00}
+\definecolor{orangem}{HTML}{D53C00}
+\definecolor{oranged}{HTML}{B91E00}
+\definecolor{blueb}{HTML}{007BA5}
+\definecolor{bluem}{HTML}{015876}
+\definecolor{blued}{HTML}{003047}
+\definecolor{violetb}{HTML}{8972D5}
+\definecolor{violetm}{HTML}{5D41A2}
+\definecolor{violetd}{HTML}{431F7F}
+\definecolor{turquoiseb}{HTML}{1BB5B5}
+\definecolor{turquoisem}{HTML}{007F87}
+\definecolor{turquoised}{HTML}{004D59}
+\definecolor{greenb}{HTML}{6FBA01}
+\definecolor{greenm}{HTML}{439809}
+\definecolor{greend}{HTML}{0B7101}
+\definecolor{burgundyb}{HTML}{990165}
+\definecolor{burgundym}{HTML}{740052}
+\definecolor{burgundyd}{HTML}{5D0048}
+\definecolor{yellowb}{HTML}{DAA521}
+\definecolor{yellowm}{HTML}{B77504}
+\definecolor{yellowd}{HTML}{A25700}
+\definecolor{brownb}{HTML}{895116}
+\definecolor{brownm}{HTML}{652F00}
+\definecolor{brownd}{HTML}{471900}
+\definecolor{grayb}{HTML}{999C98}
+\definecolor{graym}{HTML}{696F6E}
+\definecolor{grayd}{HTML}{474E52}
+
+\setbeamercolor{item}{fg=grayd}
+\setbeamercolor{local structure}{fg=grayd}
+\setbeamercolor{item}{use=local structure,fg=local structure.fg}
+\setbeamercolor{title}{fg=black}
+\setbeamercolor{frametitle}{fg=black}
+\setbeamercolor{caption name}{fg=grayd}
+\setbeamercolor{section in toc}{fg=black}
+\setbeamercolor{subsection in toc}{fg=graym}
+\setbeamercolor{footline}{fg=grayd}
+\setbeamercolor{block title alerted}{fg=black,bg=orange}
+\setbeamercolor{block body alerted}{fg=oranged,bg=grayb}
+\setbeamercolor{example}{bg=redd}
+% Now get rid of all the colours
+\setbeamercolor*{bibliography entry title}{fg=black}
+\setbeamercolor*{bibliography entry author}{fg=black}
+\setbeamercolor*{bibliography entry location}{fg=black}
+\setbeamercolor*{bibliography entry note}{fg=black}
+
+%\newcommand*\Proitem{\item[\color{black}{\tikz{\node [scale=.7,shape=emoticon happy,draw,fill=greenb] {};}}]}
+%\newcommand*\Consitem{\item[\color{black}{\tikz{\node [scale=.7,shape=emoticon sad,draw,fill=redlogo]  {};}}]}
+
+\newcommand{\imgup}[1]{\small\color{grayd}$\blacktriangle$ #1}
+\newcommand{\imgleft}[1]{\small\color{grayd}$\blacktriangleleft$ #1}
+\newcommand{\imgright}[1]{\small\color{grayd}$\blacktriangleright$ #1}
+\newcommand{\imgdown}[1]{\small\color{grayd}$\blacktriangledown$ #1}
+
+\makeatletter
+\newif\ifcaptionsideisleft
+\pgfset{
+  fwcas@/.is family,
+  fwcas@,
+  caption position/.is choice,
+  caption position/c/.code={
+    \def\fwcas@captionposition{c}\def\fwcas@imageposition{c}
+  },
+  caption position/b/.code={
+    \def\fwcas@captionposition{b}\def\fwcas@imageposition{b}
+  },
+  caption position/t/.code={
+    \def\fwcas@captionposition{T}\def\fwcas@imageposition{T}
+  },
+  caption left side@/.is if=captionsideisleft,
+  caption on the left/.style={caption left side@=true},
+  caption on the right/.style={caption left side@=false},
+  caption width/.code={
+    \pgfmathsetmacro\fwcas@captionwidth{#1}
+  },
+  image width/.code={
+    \pgfmathsetmacro\fwcas@imagewidth{#1}
+  },
+  every figurewithcaptionatside/.style={
+    caption position=c,
+    caption on the left,
+    caption width=.3\linewidth,
+    image width=.7\linewidth,
+  },
+}
+\newcommand\figurewithcaptionatside[3][]{
+  \pgfset{fwcas@,every figurewithcaptionatside,#1}
+  \ifcaptionsideisleft
+  \begin{columns}
+    \column[\fwcas@captionposition]{\fwcas@captionwidth pt}
+    {\color{grayd}\small #2 \raisebox{0.1ex}{$\blacktriangleright$}}
+    \column[\fwcas@imageposition]{\fwcas@imagewidth pt}
+    #3
+  \end{columns}
+  \else
+  \begin{columns}
+    \column[\fwcas@imageposition]{\fwcas@imagewidth pt}
+    #3
+    \column[\fwcas@captionposition]{\fwcas@captionwidth pt}
+    {\color{grayd}\small \raisebox{0.1ex}{$\blacktriangleleft$} #2}
+  \end{columns}
+  \fi
+}
+\makeatother
+
+\setbeamerfont{title}{series=\bfseries,size=\Huge}
+\setbeamerfont{subtitle}{series=\bfseries,size=\huge}
+\setbeamerfont{author}{size=\LARGE}
+\setbeamerfont{frametitle}{series=\bfseries,size=\LARGE}
+\setbeamerfont{framesubtitle}{series=\normalfont}
+\setbeamerfont{section in toc}{series=\bfseries}
+
+\mode<all>
+\endinput
